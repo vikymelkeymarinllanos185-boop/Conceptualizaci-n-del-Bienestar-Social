@@ -1,0 +1,2297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conceptualización del Bienestar Social | Trabajo Social - UNA Puno</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Merriweather', 'serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #091526;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #F8FAFC;
+      user-select: none;
+    }
+
+    #deck-stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      perspective: 1600px;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 1rem 2.1rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(48px) scale(0.985);
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0) scale(1);
+      z-index: 10;
+    }
+
+    .slide.prev-out {
+      opacity: 0;
+      transform: translateX(-48px) scale(0.985);
+    }
+
+    /* Paleta variada de degradados profundos y armoniosos (cero fondos blancos monótonos) */
+    .bg-mesh-1 { background: radial-gradient(circle at 12% 18%, rgba(217, 155, 38, 0.24), transparent 38%), radial-gradient(circle at 88% 82%, rgba(16, 185, 129, 0.26), transparent 42%), linear-gradient(135deg, #09172B 0%, #142D4C 52%, #133B3A 100%); }
+    .bg-mesh-2 { background: radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.20), transparent 40%), radial-gradient(circle at 15% 85%, rgba(245, 158, 11, 0.18), transparent 42%), linear-gradient(145deg, #0E1F38 0%, #193556 55%, #112A3A 100%); }
+    .bg-mesh-3 { background: radial-gradient(circle at 80% 20%, rgba(52, 211, 153, 0.22), transparent 40%), radial-gradient(circle at 20% 80%, rgba(14, 116, 144, 0.24), transparent 42%), linear-gradient(135deg, #0B2528 0%, #12393C 55%, #162E49 100%); }
+    .bg-mesh-4 { background: radial-gradient(circle at 15% 20%, rgba(251, 146, 60, 0.22), transparent 38%), radial-gradient(circle at 85% 80%, rgba(45, 212, 191, 0.18), transparent 42%), linear-gradient(140deg, #1E1932 0%, #172C49 52%, #13363A 100%); }
+    .bg-mesh-5 { background: radial-gradient(circle at 82% 18%, rgba(167, 139, 250, 0.22), transparent 40%), radial-gradient(circle at 18% 82%, rgba(234, 179, 8, 0.18), transparent 40%), linear-gradient(135deg, #161B38 0%, #222B56 55%, #153542 100%); }
+    .bg-mesh-6 { background: radial-gradient(circle at 10% 80%, rgba(16, 185, 129, 0.22), transparent 40%), radial-gradient(circle at 90% 20%, rgba(59, 130, 246, 0.20), transparent 42%), linear-gradient(135deg, #0A2031 0%, #113549 55%, #163E38 100%); }
+    .bg-mesh-7 { background: radial-gradient(circle at 85% 80%, rgba(244, 63, 94, 0.20), transparent 40%), radial-gradient(circle at 15% 20%, rgba(251, 191, 36, 0.20), transparent 42%), linear-gradient(140deg, #24132B 0%, #1A2B4C 55%, #18363E 100%); }
+    .bg-mesh-8 { background: radial-gradient(circle at 20% 15%, rgba(45, 212, 191, 0.22), transparent 40%), radial-gradient(circle at 80% 85%, rgba(217, 155, 38, 0.20), transparent 42%), linear-gradient(135deg, #0C1F2F 0%, #163746 52%, #1E2C49 100%); }
+
+    .glass-card {
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #F8FAFC;
+    }
+
+    .glass-soft {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .glass-light-badge {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+
+    .slide.active .anim-up {
+      animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .slide.active .delay-1 { animation-delay: 0.08s; opacity: 0; }
+    .slide.active .delay-2 { animation-delay: 0.16s; opacity: 0; }
+    .slide.active .delay-3 { animation-delay: 0.24s; opacity: 0; }
+    .slide.active .delay-4 { animation-delay: 0.32s; opacity: 0; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tilt-card {
+      transform-style: preserve-3d;
+      transition: transform 0.22s ease-out, box-shadow 0.25s ease, border-color 0.25s ease;
+      will-change: transform;
+    }
+    .tilt-card:hover {
+      box-shadow: 0 20px 36px -12px rgba(0, 0, 0, 0.5);
+      border-color: rgba(251, 191, 36, 0.6);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(1deg); }
+    }
+    .float-anim { animation: floatSlow 5.2s ease-in-out infinite; }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-slow { animation: spinSlow 28s linear infinite; }
+
+    .three-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 220px;
+      cursor: grab;
+      border-radius: 1rem;
+      overflow: hidden;
+    }
+    .three-container:active { cursor: grabbing; }
+
+    .una-corner-tl::before {
+      content: ''; position: absolute; top: 0; left: 26px; width: 9px; height: 96px;
+      background: rgba(251, 191, 36, 0.55); border-radius: 0 0 4px 4px; pointer-events: none;
+    }
+    .una-corner-tl::after {
+      content: ''; position: absolute; top: 22px; left: 0; width: 118px; height: 9px;
+      background: rgba(251, 191, 36, 0.55); border-radius: 0 4px 4px 0; pointer-events: none;
+    }
+    .una-corner-tr::before {
+      content: ''; position: absolute; top: 0; right: 26px; width: 9px; height: 96px;
+      background: rgba(52, 211, 153, 0.55); border-radius: 0 0 4px 4px; pointer-events: none;
+    }
+    .una-corner-tr::after {
+      content: ''; position: absolute; top: 22px; right: 0; width: 118px; height: 9px;
+      background: rgba(52, 211, 153, 0.55); border-radius: 4px 0 0 4px; pointer-events: none;
+    }
+
+    @media (max-width: 768px) {
+      .slide { padding: 0.8rem 0.95rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <main id="deck-stage">
+
+    <!-- ==================== DIAPOSITIVA 01: PORTADA INSTITUCIONAL ==================== -->
+    <section class="slide active bg-mesh-1" data-title="01. Portada Institucional">
+      <div class="una-corner-tl"></div>
+      <div class="una-corner-tr"></div>
+
+      <div class="slide-header flex items-center justify-between gap-3 z-20">
+        <div class="glass-light-badge px-3 py-1.5 rounded-xl flex items-center gap-2.5 shadow-md">
+          <img src="Logo_UNAP.png" alt="Logo Universidad Nacional del Altiplano Puno" class="h-10 md:h-12 w-auto object-contain" onerror="this.style.display='none'" />
+          <div class="text-slate-900 leading-tight">
+            <p class="text-[10px] md:text-xs font-extrabold uppercase tracking-wider text-red-800">Universidad Nacional del Altiplano</p>
+            <p class="text-[10px] font-semibold text-slate-600">Puno · Perú</p>
+          </div>
+        </div>
+        <div class="glass-light-badge px-3 py-1.5 rounded-xl flex items-center gap-2.5 shadow-md">
+          <div class="text-slate-900 leading-tight text-right">
+            <p class="text-[10px] md:text-xs font-extrabold uppercase tracking-wider text-indigo-950">Facultad de Trabajo Social</p>
+            <p class="text-[10px] font-semibold text-emerald-800">Escuela Profesional de Trabajo Social</p>
+          </div>
+          <img src="trabajo social.jpg" alt="Logo Facultad de Trabajo Social" class="h-10 md:h-12 w-10 md:w-12 rounded-full object-cover border border-indigo-900/20" onerror="this.style.display='none'" />
+        </div>
+      </div>
+
+      <div class="max-w-6xl mx-auto w-full my-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-center z-10 py-1">
+        <div class="lg:col-span-7 space-y-3.5 anim-up">
+          <div class="inline-flex flex-wrap items-center gap-2 bg-white/10 border border-amber-400/40 px-3.5 py-1.5 rounded-xl">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+            <span class="text-xs font-extrabold tracking-wide text-amber-300 uppercase">Curso: Bienestar Social y Trabajo Social · Sesión 1</span>
+          </div>
+
+          <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-tight">
+            Conceptualización del <span class="text-amber-400">Bienestar Social</span>
+          </h1>
+
+          <p class="text-sm text-slate-200 leading-relaxed max-w-2xl">
+            Fundamentos conceptuales, enfoques teóricos, evolución histórica, dimensiones objetivas y subjetivas, e intervención profesional desde el Trabajo Social.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl pt-1">
+            <div class="glass-card border-l-4 border-l-amber-400 rounded-r-xl p-3.5">
+              <p class="text-[10px] uppercase tracking-wider font-bold text-amber-300">Docente del Curso</p>
+              <p class="text-sm md:text-base font-bold text-white mt-0.5">Dra. María E. Zúñiga Vásquez</p>
+            </div>
+            <div class="glass-card border-l-4 border-l-emerald-400 rounded-r-xl p-3.5">
+              <p class="text-[10px] uppercase tracking-wider font-bold text-emerald-300">Presentado por</p>
+              <p class="text-sm md:text-base font-bold text-white mt-0.5">Viky Melkey Marin Llanos</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button onclick="nextSlide()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm shadow-lg flex items-center gap-2 transition cursor-pointer">
+              <span>Iniciar Exposición</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </button>
+            <button onclick="goToSlide(1)" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-semibold text-sm transition cursor-pointer">
+              Ver Índice y Mapa de 34 Diapositivas
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 flex flex-col items-center anim-up delay-2">
+          <div class="w-full h-72 sm:h-80 lg:h-[360px] glass-card rounded-2xl shadow-2xl p-3 relative">
+            <div id="three-cover" class="three-container"></div>
+            <div class="glass-light-badge p-1.5 rounded-xl shadow-lg absolute top-4 right-4 w-16 h-16 flex items-center justify-center float-anim">
+              <img src="3.jpg" alt="Comunidad, familia y cohesión social" class="w-full h-full object-contain rounded-lg" onerror="this.style.display='none'" />
+            </div>
+            <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between bg-slate-950/85 backdrop-blur px-3 py-1.5 rounded-lg border border-white/15 text-[11px] text-slate-200 pointer-events-none">
+              <span class="font-semibold text-amber-300">Red 3D: Persona · Sociedad · Derechos</span>
+              <span>Arrastra para rotar</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 border-t border-white/15 pt-2 z-10">
+        <span>Universidad Nacional del Altiplano — Puno · Facultad y Escuela Profesional de Trabajo Social</span>
+        <span class="font-semibold text-amber-300">Diapositiva 01 / 34 · Presentado por: Viky Melkey Marin Llanos</span>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 02: ÍNDICE TEMÁTICO Y MAPA DE NAVEGACIÓN (EXCLUSIVO AQUÍ) ==================== -->
+    <section class="slide bg-mesh-2" data-title="02. Índice Temático y Mapa de Navegación">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-3.5 z-10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between border-b border-white/15 pb-2 anim-up">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-amber-300">Estructura Académica Completa · 8 Bloques Temáticos</span>
+            <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-0.5">Índice Temático y Mapa de Navegación</h2>
+          </div>
+          <span class="text-xs text-sky-200 bg-white/10 px-3 py-1 rounded-lg border border-white/15 mt-1 md:mt-0">Haz clic en cualquier bloque o número de diapositiva para ir directo</span>
+        </div>
+
+        <!-- 8 Bloques Temáticos -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 anim-up delay-1">
+          <div onclick="goToSlide(2)" class="tilt-card glass-card rounded-xl p-3 cursor-pointer hover:border-sky-400">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded bg-sky-400/20 text-sky-300 text-[11px] font-extrabold">Bloque 1</span>
+              <span class="text-[11px] text-slate-300">Diap. 03 - 04</span>
+            </div>
+            <h3 class="font-bold text-white text-xs md:text-sm mt-1">Fundamentos y Perspectivas</h3>
+            <p class="text-[11px] text-slate-300 mt-0.5">Criterio de desempeño, definición fundamental y 4 perspectivas.</p>
+          </div>
+
+          <div onclick="goToSlide(4)" class="tilt-card glass-card rounded-xl p-3 cursor-pointer hover:border-emerald-400">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded bg-emerald-400/20 text-emerald-300 text-[11px] font-extrabold">Bloque 2</span>
+              <span class="text-[11px] text-slate-300">Diap. 05 - 09</span>
+            </div>
+            <h3 class="font-bold text-white text-xs md:text-sm mt-1">Enfoques Teóricos</h3>
+            <p class="text-[11px] text-slate-300 mt-0.5">Necesidades, Capacidades, DDHH, Calidad de Vida y Ecosistémico.</p>
+          </div>
+
+          <div onclick="goToSlide(9)" class="tilt-card glass-card rounded-xl p-3 cursor-pointer hover:border-amber-400">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[11px] font-extrabold">Bloque 3</span>
+              <span class="text-[11px] text-slate-300">Diap. 10 - 13</span>
+            </div>
+            <h3 class="font-bold text-white text-xs md:text-sm mt-1">Evolución Histórica</h3>
+            <p class="text-[11px] text-slate-300 mt-0.5">Antigüedad, Edad Media, Modernidad, Rev. Industrial, S. XX y XXI.</p>
+          </div>
+
+          <div onclick="goToSlide(13)" class="tilt-card glass-card rounded-xl p-3 cursor-pointer hover:border-purple-400">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded bg-purple-400/20 text-purple-300 text-[11px] font-extrabold">Bloque 4</span>
+              <span class="text-[11px] text-slate-300">Diap. 14 - 17</span>
+            </div>
+            <h3 class="font-bold text-white text-xs md:text-sm mt-1">Dimensiones del Bienestar</h3>
+            <p class="text-[11px] text-slate-300 mt-0.5">Bienestar Objetivo (6 dim.), Subjetivo (Ryff, Diener) e Integración.</p>
+          </div>
+
+          <div onclick="goToSlide(17)" class="tilt-card glass-card rounded-xl p-3 cursor-pointer hover:border-rose-400">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded bg-rose-400/20 text-rose-300 text-[11px] font-extrabold">Bloque 5</span>
+              <span class="text-[11px] text-slate-300">Diap. 18 - 20</span>
+            </div>
+            <h3 class="font-bold text-white text-xs md:text-sm mt-1">Fenómenos Paradójicos</h3>
+            <p class="text-[11px] text-slate-300 mt-0.5">Paradoja de Easterlin, Adaptación Hedónica y Comparación Social.</p>
+          </div>
+
+          <div onclick="goToSlide(20)" class="tilt-card glass-card rounded-xl p-3 cursor-pointer hover:border-teal-400">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded bg-teal-400/20 text-teal-300 text-[11px] font-extrabold">Bloque 6</span>
+              <span class="text-[11px] text-slate-300">Diap. 21 - 27</span>
+            </div>
+            <h3 class="font-bold text-white text-xs md:text-sm mt-1">Objeto del Trabajo Social</h3>
+            <p class="text-[11px] text-slate-300 mt-0.5">IFSW 2014, Niveles Micro/Meso/Macro, 7 Funciones, Principios y Retos.</p>
+          </div>
+
+          <div onclick="goToSlide(28)" class="tilt-card glass-card rounded-xl p-3 cursor-pointer hover:border-amber-400">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[11px] font-extrabold">Bloque 7</span>
+              <span class="text-[11px] text-slate-300">Diap. 29 - 32</span>
+            </div>
+            <h3 class="font-bold text-white text-xs md:text-sm mt-1">Taller Colaborativo y Rúbrica</h3>
+            <p class="text-[11px] text-slate-300 mt-0.5">6 grupos históricos, guía de análisis, rúbrica de 20 pts y autoevaluación.</p>
+          </div>
+
+          <div onclick="goToSlide(27)" class="tilt-card glass-card rounded-xl p-3 cursor-pointer hover:border-sky-400">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded bg-sky-400/20 text-sky-300 text-[11px] font-extrabold">Bloque 8</span>
+              <span class="text-[11px] text-slate-300">Diap. 28, 33 - 34</span>
+            </div>
+            <h3 class="font-bold text-white text-xs md:text-sm mt-1">Síntesis, Referencias y Debate</h3>
+            <p class="text-[11px] text-slate-300 mt-0.5">6 ejes de síntesis, bibliografía recomendada y debate plenario.</p>
+          </div>
+        </div>
+
+        <!-- Mapa clicable de las 34 diapositivas (solo presente en esta Diapositiva 02) -->
+        <div class="glass-card rounded-2xl p-3 anim-up delay-2">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">Mapa Directo a las 34 Diapositivas</span>
+            <span class="text-[11px] text-slate-300">Teclado: ← Anterior · → / Espacio Siguiente · Deslizar en pantalla táctil</span>
+          </div>
+          <div id="slide2-nav-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-1.5 max-h-40 overflow-y-auto pr-1 text-[11px]"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 03: CRITERIO DE DESEMPEÑO Y DEFINICIÓN FUNDAMENTAL ==================== -->
+    <section class="slide bg-mesh-3" data-title="03. Criterio de Desempeño y Definición">
+      <div class="max-w-6xl mx-auto w-full my-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-center z-10">
+        <div class="lg:col-span-7 space-y-4 anim-up">
+          <span class="px-3 py-1 rounded-full bg-emerald-400/20 text-emerald-300 text-xs font-bold uppercase tracking-wider border border-emerald-400/30">Propósito Formativo · Sesión 1</span>
+          <h2 class="font-serif text-2xl md:text-3xl font-bold text-white">Fundamentación Conceptual del Bienestar Social</h2>
+
+          <div class="glass-card border-l-4 border-l-amber-400 rounded-2xl p-5 shadow-md">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-1.5">Criterio de Desempeño</p>
+            <p class="text-sm md:text-base font-medium text-slate-100 leading-relaxed">
+              "El estudiante <strong class="text-amber-300">Explica los principios y bases conceptuales del bienestar social</strong> para fundamentar su relevancia como <strong class="text-emerald-300">objeto y fin del Trabajo Social</strong>."
+            </p>
+          </div>
+
+          <div class="bg-gradient-to-r from-amber-500/25 to-emerald-500/20 border border-amber-400/40 rounded-2xl p-5 shadow-lg">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-amber-300">1.1 Definiciones y Enfoques · Definición Fundamental</span>
+            <blockquote class="font-serif text-base md:text-lg italic leading-relaxed mt-2 text-white">
+              "El estado de satisfacción de las necesidades humanas fundamentales que permite a individuos y colectividades desarrollar sus capacidades y participar activamente en la sociedad"
+            </blockquote>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 flex flex-col items-center anim-up delay-2">
+          <div class="glass-card rounded-2xl p-5 shadow-xl w-full max-w-md flex flex-col items-center space-y-3">
+            <div class="glass-light-badge p-3 rounded-2xl shadow-md float-anim">
+              <img src="2.png" alt="Persona, vivienda, recursos, salud y afecto" class="w-32 h-32 object-contain" onerror="this.style.display='none'" />
+            </div>
+            <div class="grid grid-cols-3 gap-2 w-full text-center text-xs">
+              <div class="bg-sky-500/20 border border-sky-400/30 p-2.5 rounded-xl">
+                <p class="font-extrabold text-sky-300">Necesidades</p>
+                <p class="text-[11px] text-slate-200 mt-0.5">Humanas fundamentales</p>
+              </div>
+              <div class="bg-emerald-500/20 border border-emerald-400/30 p-2.5 rounded-xl">
+                <p class="font-extrabold text-emerald-300">Capacidades</p>
+                <p class="text-[11px] text-slate-200 mt-0.5">Desarrollo pleno</p>
+              </div>
+              <div class="bg-amber-500/20 border border-amber-400/30 p-2.5 rounded-xl">
+                <p class="font-extrabold text-amber-300">Participación</p>
+                <p class="text-[11px] text-slate-200 mt-0.5">Activa en sociedad</p>
+              </div>
+            </div>
+            <p class="text-xs text-center text-slate-300">Articulación integral entre individuo, colectividad y sociedad</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 04: 1.1 PERSPECTIVAS DEL BIENESTAR SOCIAL ==================== -->
+    <section class="slide bg-mesh-4" data-title="04. 1.1 Perspectivas del Bienestar Social">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-4 z-10">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 anim-up">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-amber-300">1.1 Definiciones y Enfoques del Bienestar Social</span>
+            <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-0.5">Definiciones según Diferentes Perspectivas</h2>
+          </div>
+          <div class="glass-light-badge p-1.5 rounded-xl flex items-center gap-2 self-start">
+            <img src="3.jpg" alt="Interacción persona y comunidad" class="w-10 h-10 object-contain rounded-lg" onerror="this.style.display='none'" />
+            <span class="text-[11px] font-bold text-slate-900 pr-2">Mirada Multidisciplinaria</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 anim-up delay-1">
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-sky-400 flex gap-4">
+            <div class="w-11 h-11 rounded-xl bg-sky-400/20 text-sky-300 flex items-center justify-center shrink-0 font-extrabold text-sm">ONU</div>
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-300 bg-sky-400/15 px-2.5 py-0.5 rounded-md">ONU</span>
+              <h3 class="font-bold text-base text-white mt-1.5">Perspectiva Institucional</h3>
+              <p class="text-sm text-slate-200 mt-1.5 leading-relaxed">
+                Conjunto de condiciones económicas, sociales y políticas que garantizan la dignidad humana y el desarrollo integral de las personas.
+              </p>
+            </div>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-amber-400 flex gap-4">
+            <div class="w-11 h-11 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center shrink-0 font-extrabold text-sm">S/</div>
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300 bg-amber-400/15 px-2.5 py-0.5 rounded-md">Pigou, Sen</span>
+              <h3 class="font-bold text-base text-white mt-1.5">Perspectiva Económica</h3>
+              <p class="text-sm text-slate-200 mt-1.5 leading-relaxed">
+                Nivel de satisfacción material y acceso a recursos que permiten una vida digna, incluyendo capacidades y funcionamientos.
+              </p>
+            </div>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-emerald-400 flex gap-4">
+            <div class="w-11 h-11 rounded-xl bg-emerald-400/20 text-emerald-300 flex items-center justify-center shrink-0 font-extrabold text-sm">SOC</div>
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300 bg-emerald-400/15 px-2.5 py-0.5 rounded-md">Durkheim, Parsons</span>
+              <h3 class="font-bold text-base text-white mt-1.5">Perspectiva Sociológica</h3>
+              <p class="text-sm text-slate-200 mt-1.5 leading-relaxed">
+                Grado de integración social, cohesión comunitaria y equilibrio entre individuo y sociedad.
+              </p>
+            </div>
+          </div>
+
+          <div class="tilt-card bg-gradient-to-br from-emerald-600/35 to-sky-700/35 backdrop-blur border border-emerald-300/40 rounded-2xl p-5 border-t-4 border-t-amber-300 flex gap-4">
+            <div class="w-11 h-11 rounded-xl bg-amber-400/25 text-amber-300 flex items-center justify-center shrink-0 font-extrabold text-sm">TS</div>
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-950 bg-amber-300 px-2.5 py-0.5 rounded-md">Richmond, Addams</span>
+              <h3 class="font-bold text-base text-white mt-1.5">Perspectiva del Trabajo Social</h3>
+              <p class="text-sm text-slate-100 mt-1.5 leading-relaxed">
+                Condición resultante de la interacción armoniosa entre persona y ambiente, facilitando el desarrollo humano pleno.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 05: 1.2 ENFOQUE A - NECESIDADES BÁSICAS ==================== -->
+    <section class="slide bg-mesh-6" data-title="05. Enfoque A: Necesidades Básicas">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-3.5 z-10">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 anim-up">
+          <div class="flex items-center gap-3">
+            <div class="glass-light-badge p-1.5 rounded-xl shrink-0">
+              <img src="2.png" alt="Necesidades humanas fundamentales" class="w-11 h-11 object-contain" onerror="this.style.display='none'" />
+            </div>
+            <div>
+              <span class="px-2.5 py-0.5 rounded-md bg-amber-400 text-slate-950 text-xs font-extrabold">1.2 Principales Enfoques Teóricos · Enfoque A</span>
+              <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-0.5">Enfoque de Necesidades Básicas</h2>
+            </div>
+          </div>
+          <div class="glass-card px-4 py-2 rounded-xl text-xs">
+            <span class="font-bold text-emerald-300">Autor principal:</span> <span class="font-semibold text-white">Abraham Maslow, Manfred Max-Neef</span>
+          </div>
+        </div>
+
+        <div class="bg-amber-400/15 border-l-4 border-l-amber-400 rounded-r-xl p-3 text-sm text-amber-100 font-medium anim-up delay-1">
+          <strong>Premisa:</strong> El bienestar se alcanza satisfaciendo necesidades jerárquicas.
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 anim-up delay-2">
+          <div class="tilt-card glass-card p-3 rounded-xl flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-sky-400 text-slate-950 text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
+            <div><h4 class="font-bold text-sm text-white">Subsistencia</h4><p class="text-xs text-slate-300 mt-0.5">Alimentación, salud, vivienda</p></div>
+          </div>
+          <div class="tilt-card glass-card p-3 rounded-xl flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-sky-400 text-slate-950 text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
+            <div><h4 class="font-bold text-sm text-white">Protección</h4><p class="text-xs text-slate-300 mt-0.5">Seguridad, sistemas de prevención</p></div>
+          </div>
+          <div class="tilt-card glass-card p-3 rounded-xl flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-sky-400 text-slate-950 text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
+            <div><h4 class="font-bold text-sm text-white">Afecto</h4><p class="text-xs text-slate-300 mt-0.5">Relaciones, familia, comunidad</p></div>
+          </div>
+          <div class="tilt-card glass-card p-3 rounded-xl flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center justify-center shrink-0">4</span>
+            <div><h4 class="font-bold text-sm text-white">Entendimiento</h4><p class="text-xs text-slate-300 mt-0.5">Educación, comunicación</p></div>
+          </div>
+          <div class="tilt-card glass-card p-3 rounded-xl flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center justify-center shrink-0">5</span>
+            <div><h4 class="font-bold text-sm text-white">Participación</h4><p class="text-xs text-slate-300 mt-0.5">Derechos, responsabilidades</p></div>
+          </div>
+          <div class="tilt-card glass-card p-3 rounded-xl flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center justify-center shrink-0">6</span>
+            <div><h4 class="font-bold text-sm text-white">Ocio</h4><p class="text-xs text-slate-300 mt-0.5">Tiempo libre, recreación</p></div>
+          </div>
+          <div class="tilt-card glass-card p-3 rounded-xl flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-amber-400 text-slate-950 text-xs font-extrabold flex items-center justify-center shrink-0">7</span>
+            <div><h4 class="font-bold text-sm text-white">Creación</h4><p class="text-xs text-slate-300 mt-0.5">Habilidades, destrezas</p></div>
+          </div>
+          <div class="tilt-card glass-card p-3 rounded-xl flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-amber-400 text-slate-950 text-xs font-extrabold flex items-center justify-center shrink-0">8</span>
+            <div><h4 class="font-bold text-sm text-white">Identidad</h4><p class="text-xs text-slate-300 mt-0.5">Pertenencia, autoestima</p></div>
+          </div>
+          <div class="tilt-card glass-card p-3 rounded-xl flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-amber-400 text-slate-950 text-xs font-extrabold flex items-center justify-center shrink-0">9</span>
+            <div><h4 class="font-bold text-sm text-white">Libertad</h4><p class="text-xs text-slate-300 mt-0.5">Autonomía, igualdad de derechos</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 06: 1.2 ENFOQUE B - CAPACIDADES ==================== -->
+    <section class="slide bg-mesh-5" data-title="06. Enfoque B: Capacidades (Sen y Nussbaum)">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-4 z-10">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 anim-up">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-md bg-emerald-400 text-slate-950 text-xs font-extrabold">1.2 Principales Enfoques Teóricos · Enfoque B</span>
+            <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-1">Enfoque de Capacidades</h2>
+          </div>
+          <div class="glass-card px-4 py-2 rounded-xl text-xs">
+            <span class="font-bold text-amber-300">Autores principales:</span> <span class="font-semibold text-white">Amartya Sen, Martha Nussbaum</span>
+          </div>
+        </div>
+
+        <div class="bg-emerald-400/15 border-l-4 border-l-emerald-400 rounded-r-xl p-3.5 text-sm text-emerald-100 font-medium anim-up delay-1">
+          <strong>Premisa:</strong> El bienestar es la libertad real de elegir y lograr funcionamientos valiosos.
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 anim-up delay-2">
+          <div class="tilt-card glass-card rounded-2xl p-5 border-l-4 border-l-sky-400">
+            <span class="text-xs font-extrabold text-sky-300 uppercase">Elemento Clave 01</span>
+            <h3 class="font-serif text-lg font-bold text-white mt-1">Capacidades</h3>
+            <p class="text-sm text-slate-200 mt-1.5 leading-relaxed">Oportunidades reales para ser y hacer aquello que la persona tiene razones para valorar.</p>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-5 border-l-4 border-l-emerald-400">
+            <span class="text-xs font-extrabold text-emerald-300 uppercase">Elemento Clave 02</span>
+            <h3 class="font-serif text-lg font-bold text-white mt-1">Funcionamientos</h3>
+            <p class="text-sm text-slate-200 mt-1.5 leading-relaxed">Logros efectivos de la persona: estados y acciones que realmente alcanza a realizar.</p>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-5 border-l-4 border-l-amber-400">
+            <span class="text-xs font-extrabold text-amber-300 uppercase">Elemento Clave 03</span>
+            <h3 class="font-serif text-lg font-bold text-white mt-1">Agencia</h3>
+            <p class="text-sm text-slate-200 mt-1.5 leading-relaxed">Capacidad de actuar según valores propios, siendo protagonista activo de su propio desarrollo.</p>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-5 border-l-4 border-l-purple-400">
+            <span class="text-xs font-extrabold text-purple-300 uppercase">Elemento Clave 04</span>
+            <h3 class="font-serif text-lg font-bold text-white mt-1">Libertad sustantiva</h3>
+            <p class="text-sm text-slate-200 mt-1.5 leading-relaxed">Posibilidad real de elegir entre distintos modos de vida dignos y valiosos.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 07: 1.2 ENFOQUE C - DERECHOS HUMANOS ==================== -->
+    <section class="slide bg-mesh-8" data-title="07. Enfoque C: Derechos Humanos">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-4 z-10">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 anim-up">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-md bg-amber-400 text-slate-950 text-xs font-extrabold">1.2 Principales Enfoques Teóricos · Enfoque C</span>
+            <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-1">Enfoque de Derechos Humanos</h2>
+          </div>
+          <div class="glass-card px-4 py-2 rounded-xl text-xs">
+            <span class="font-bold text-amber-300">Base normativa:</span> <span class="font-semibold text-emerald-300">Declaración Universal de DDHH (1948)</span>
+          </div>
+        </div>
+
+        <div class="bg-amber-400/15 border-l-4 border-l-amber-400 rounded-r-xl p-3 text-sm text-amber-100 font-medium anim-up delay-1">
+          <strong>Premisa:</strong> El bienestar es un derecho inalienable.
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 anim-up delay-2">
+          <div class="lg:col-span-7 glass-card rounded-2xl p-5 space-y-3">
+            <h3 class="font-bold text-base text-white border-b border-white/15 pb-2">Componentes de los Derechos Humanos</h3>
+            <div class="p-3 rounded-xl bg-sky-400/15 border border-sky-300/25 flex items-center gap-3">
+              <span class="w-8 h-8 rounded-full bg-sky-400 text-slate-950 text-xs font-extrabold flex items-center justify-center shrink-0">I</span>
+              <div>
+                <p class="font-bold text-sm text-white">Derechos civiles y políticos</p>
+                <p class="text-xs text-slate-300">Libertades individuales, ciudadanía y participación política</p>
+              </div>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-400/15 border border-emerald-300/25 flex items-center gap-3">
+              <span class="w-8 h-8 rounded-full bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center justify-center shrink-0">II</span>
+              <div>
+                <p class="font-bold text-sm text-white">Derechos económicos, sociales y culturales</p>
+                <p class="text-xs text-slate-300">Condiciones materiales, educativas, laborales y culturales dignas</p>
+              </div>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-400/15 border border-amber-300/25 flex items-center gap-3">
+              <span class="w-8 h-8 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold flex items-center justify-center shrink-0">III</span>
+              <div>
+                <p class="font-bold text-sm text-white">Derechos de solidaridad</p>
+                <p class="text-xs text-slate-300">Desarrollo, paz, ambiente</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-gradient-to-br from-sky-900/55 to-emerald-900/55 border border-white/20 rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-widest text-amber-300">Principios Rectores</span>
+                <h3 class="font-serif text-lg font-bold text-white mt-0.5">Atributos Inalienables</h3>
+              </div>
+              <div class="glass-light-badge p-1 rounded-xl shrink-0 float-anim">
+                <img src="4 (1).jpg" alt="Solidaridad global y derechos humanos" class="w-12 h-12 object-contain rounded-lg" onerror="this.style.display='none'" />
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="bg-white/10 rounded-xl p-2.5 border border-white/15">
+                <p class="font-bold text-xs text-amber-300">1. Universalidad</p>
+                <p class="text-xs text-slate-200">Corresponden a todas las personas sin excepción.</p>
+              </div>
+              <div class="bg-white/10 rounded-xl p-2.5 border border-white/15">
+                <p class="font-bold text-xs text-amber-300">2. Indivisibilidad</p>
+                <p class="text-xs text-slate-200">Forman un todo integral que no admite jerarquías excluyentes.</p>
+              </div>
+              <div class="bg-white/10 rounded-xl p-2.5 border border-white/15">
+                <p class="font-bold text-xs text-amber-300">3. Interdependencia</p>
+                <p class="text-xs text-slate-200">La realización de cada derecho depende del ejercicio de los demás.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 08: 1.2 ENFOQUE D - CALIDAD DE VIDA ==================== -->
+    <section class="slide bg-mesh-1" data-title="08. Enfoque D: Calidad de Vida">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-4 z-10">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 anim-up">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-400 text-slate-950 text-xs font-extrabold">1.2 Principales Enfoques Teóricos · Enfoque D</span>
+            <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-1">Enfoque de Calidad de Vida</h2>
+          </div>
+          <div class="glass-card px-4 py-2 rounded-xl text-xs">
+            <span class="font-bold text-sky-300">Autores:</span> <span class="font-semibold text-white">Schalock, Verdugo, OMS</span>
+          </div>
+        </div>
+
+        <div class="bg-sky-400/15 border-l-4 border-l-sky-400 rounded-r-xl p-3 text-sm text-sky-100 font-medium anim-up delay-1">
+          <strong>Premisa:</strong> Bienestar multidimensional con componentes objetivos y subjetivos.
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 anim-up delay-2">
+          <div class="tilt-card glass-card p-4 rounded-2xl border-t-4 border-t-sky-400">
+            <span class="text-xs font-extrabold text-sky-300">Dimensión 01</span>
+            <h3 class="font-bold text-base text-white mt-1">Bienestar emocional</h3>
+            <p class="text-xs text-slate-300 mt-1">Seguridad, satisfacción, ausencia de estrés y equilibrio afectivo.</p>
+          </div>
+          <div class="tilt-card glass-card p-4 rounded-2xl border-t-4 border-t-emerald-400">
+            <span class="text-xs font-extrabold text-emerald-300">Dimensión 02</span>
+            <h3 class="font-bold text-base text-white mt-1">Relaciones interpersonales</h3>
+            <p class="text-xs text-slate-300 mt-1">Interacciones sociales, familia, amistades y redes de apoyo.</p>
+          </div>
+          <div class="tilt-card glass-card p-4 rounded-2xl border-t-4 border-t-amber-400">
+            <span class="text-xs font-extrabold text-amber-300">Dimensión 03</span>
+            <h3 class="font-bold text-base text-white mt-1">Bienestar material</h3>
+            <p class="text-xs text-slate-300 mt-1">Ingresos, vivienda, empleo y recursos económicos dignos.</p>
+          </div>
+          <div class="tilt-card glass-card p-4 rounded-2xl border-t-4 border-t-purple-400">
+            <span class="text-xs font-extrabold text-purple-300">Dimensión 04</span>
+            <h3 class="font-bold text-base text-white mt-1">Desarrollo personal</h3>
+            <p class="text-xs text-slate-300 mt-1">Educación, competencias personales y desempeño funcional.</p>
+          </div>
+          <div class="tilt-card glass-card p-4 rounded-2xl border-t-4 border-t-rose-400">
+            <span class="text-xs font-extrabold text-rose-300">Dimensión 05</span>
+            <h3 class="font-bold text-base text-white mt-1">Bienestar físico</h3>
+            <p class="text-xs text-slate-300 mt-1">Salud, nutrición, movilidad y atención sanitaria.</p>
+          </div>
+          <div class="tilt-card glass-card p-4 rounded-2xl border-t-4 border-t-teal-400">
+            <span class="text-xs font-extrabold text-teal-300">Dimensión 06</span>
+            <h3 class="font-bold text-base text-white mt-1">Autodeterminación</h3>
+            <p class="text-xs text-slate-300 mt-1">Autonomía, elecciones personales, metas y control propio.</p>
+          </div>
+          <div class="tilt-card glass-card p-4 rounded-2xl border-t-4 border-t-indigo-400">
+            <span class="text-xs font-extrabold text-indigo-300">Dimensión 07</span>
+            <h3 class="font-bold text-base text-white mt-1">Inclusión social</h3>
+            <p class="text-xs text-slate-300 mt-1">Integración comunitaria, participación y roles sociales.</p>
+          </div>
+          <div class="tilt-card glass-card p-4 rounded-2xl border-t-4 border-t-amber-300">
+            <span class="text-xs font-extrabold text-amber-300">Dimensión 08</span>
+            <h3 class="font-bold text-base text-white mt-1">Derechos</h3>
+            <p class="text-xs text-slate-300 mt-1">Respeto a la dignidad humana, igualdad y garantías legales.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 09: 1.2 ENFOQUE E - ECOSISTÉMICO (CON MODELO 3D) ==================== -->
+    <section class="slide bg-mesh-3" data-title="09. Enfoque E: Ecosistémico (3D Interactivo)">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-3.5 z-10">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 anim-up">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-md bg-emerald-400 text-slate-950 text-xs font-extrabold">1.2 Principales Enfoques Teóricos · Enfoque E</span>
+            <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-1">Enfoque Ecosistémico</h2>
+          </div>
+          <div class="glass-card px-4 py-2 rounded-xl text-xs">
+            <span class="font-bold text-emerald-300">Base teórica:</span> <span class="font-semibold text-white">Bronfenbrenner, Germain y Gitterman</span>
+          </div>
+        </div>
+
+        <div class="bg-emerald-400/15 border-l-4 border-l-emerald-400 rounded-r-xl p-3 text-sm text-emerald-100 font-medium anim-up delay-1">
+          <strong>Premisa:</strong> El bienestar resulta de la interacción persona-ambiente.
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center anim-up delay-2">
+          <div class="lg:col-span-7 space-y-2.5">
+            <div class="glass-card p-3 rounded-xl border-l-4 border-l-sky-400 flex items-center justify-between gap-3">
+              <div>
+                <h4 class="font-bold text-sm text-sky-300">1. Microsistema</h4>
+                <p class="text-xs text-slate-200">Relaciones inmediatas (familia, trabajo).</p>
+              </div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-sky-400/20 text-sky-200 shrink-0">Entorno directo</span>
+            </div>
+            <div class="glass-card p-3 rounded-xl border-l-4 border-l-emerald-400 flex items-center justify-between gap-3">
+              <div>
+                <h4 class="font-bold text-sm text-emerald-300">2. Mesosistema</h4>
+                <p class="text-xs text-slate-200">Interconexiones entre microsistemas.</p>
+              </div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-400/20 text-emerald-200 shrink-0">Vínculos</span>
+            </div>
+            <div class="glass-card p-3 rounded-xl border-l-4 border-l-amber-400 flex items-center justify-between gap-3">
+              <div>
+                <h4 class="font-bold text-sm text-amber-300">3. Exosistema</h4>
+                <p class="text-xs text-slate-200">Estructuras sociales indirectas.</p>
+              </div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-400/20 text-amber-200 shrink-0">Instituciones</span>
+            </div>
+            <div class="glass-card p-3 rounded-xl border-l-4 border-l-purple-400 flex items-center justify-between gap-3">
+              <div>
+                <h4 class="font-bold text-sm text-purple-300">4. Macrosistema</h4>
+                <p class="text-xs text-slate-200">Cultura, ideología, políticas.</p>
+              </div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-purple-400/20 text-purple-200 shrink-0">Estructura social</span>
+            </div>
+            <div class="glass-card p-3 rounded-xl border-l-4 border-l-rose-400 flex items-center justify-between gap-3">
+              <div>
+                <h4 class="font-bold text-sm text-rose-300">5. Cronosistema</h4>
+                <p class="text-xs text-slate-200">Cambios temporales.</p>
+              </div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-400/20 text-rose-200 shrink-0">Tiempo histórico</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            <div class="w-full h-72 glass-card rounded-2xl p-2.5 relative shadow-xl">
+              <div id="three-ecosystem" class="three-container"></div>
+              <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between bg-slate-950/80 px-3 py-1 rounded-lg text-[11px] text-slate-200 pointer-events-none">
+                <span class="text-emerald-300 font-semibold">5 Niveles Ecosistémicos 3D</span>
+                <span>Arrastra para explorar</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 10: 1.3 EVOLUCIÓN HISTÓRICA — ANTIGÜEDAD Y EDAD MEDIA ==================== -->
+    <section class="slide bg-mesh-4" data-title="10. Evolución Histórica: Antigüedad y Edad Media">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-4 z-10">
+        <div class="anim-up">
+          <span class="text-xs font-bold uppercase tracking-widest text-amber-300">1.3 Evolución Histórica del Concepto de Bienestar · Línea Temporal (1/4)</span>
+          <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-1">De la Virtud Clásica a la Caridad Cristiana</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 anim-up delay-1">
+          <!-- Antigüedad -->
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-amber-400 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold">Antigüedad (Hasta s. V d.C.)</span>
+            </div>
+            <h3 class="font-serif text-lg font-bold text-white">Bienestar como virtud y vida buena</h3>
+            <div class="space-y-2 text-xs md:text-sm text-slate-200">
+              <div class="bg-white/5 p-3 rounded-xl border border-white/10">
+                <p class="font-bold text-amber-300">Grecia Clásica:</p>
+                <p class="mt-1">• <strong>Aristóteles:</strong> <em>Eudaimonía</em> (florecimiento humano).</p>
+                <p>• <strong>Platón:</strong> Justicia y armonía social.</p>
+              </div>
+              <div class="bg-white/5 p-3 rounded-xl border border-white/10">
+                <p class="font-bold text-sky-300">Roma:</p>
+                <p class="mt-1">• <em>Panem et circenses</em> (pan y circo).</p>
+                <p>• Primeras formas de asistencia pública.</p>
+              </div>
+              <div class="bg-rose-500/15 p-2.5 rounded-xl border border-rose-400/30 text-rose-200 text-xs">
+                <strong>Características:</strong> Limitado a ciudadanos libres, excluyente.
+              </div>
+            </div>
+          </div>
+
+          <!-- Edad Media -->
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-emerald-400 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-emerald-400 text-slate-950 text-xs font-extrabold">Edad Media (s. V - XV)</span>
+            </div>
+            <h3 class="font-serif text-lg font-bold text-white">Bienestar como caridad cristiana</h3>
+            <div class="space-y-2.5 text-xs md:text-sm text-slate-200">
+              <div class="bg-white/5 p-3 rounded-xl border border-white/10 space-y-1.5">
+                <p>• Doctrina de la caridad y misericordia.</p>
+                <p>• Instituciones monásticas de asistencia.</p>
+                <p>• Hospitales, hospicios, orfanatos religiosos.</p>
+              </div>
+              <div class="bg-amber-500/15 p-3 rounded-xl border border-amber-400/30 text-amber-100 text-xs">
+                <strong>Limitación:</strong> Enfoque asistencialista, no como derecho.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 11: 1.3 EVOLUCIÓN HISTÓRICA — RENACIMIENTO Y REVOLUCIÓN INDUSTRIAL ==================== -->
+    <section class="slide bg-mesh-5" data-title="11. Evolución Histórica: Modernidad y Rev. Industrial">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-4 z-10">
+        <div class="anim-up">
+          <span class="text-xs font-bold uppercase tracking-widest text-sky-300">1.3 Evolución Histórica del Concepto de Bienestar · Línea Temporal (2/4)</span>
+          <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-1">Modernidad y Respuesta a la Cuestión Social</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 anim-up delay-1">
+          <!-- Renacimiento y Modernidad -->
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-sky-400 space-y-3">
+            <span class="px-3 py-1 rounded-full bg-sky-400 text-slate-950 text-xs font-extrabold">Renacimiento y Modernidad (s. XV - XVIII)</span>
+            <h3 class="font-serif text-lg font-bold text-white">Primeras nociones de bienestar colectivo</h3>
+            <ul class="text-xs md:text-sm text-slate-200 space-y-2 bg-white/5 p-3.5 rounded-xl border border-white/10">
+              <li>• <strong>Humanismo:</strong> Dignidad humana central.</li>
+              <li>• <strong>Leyes de Pobres (Inglaterra, 1601):</strong> Primera legislación social sistemática.</li>
+              <li>• <strong>Ilustración:</strong> Contrato social (Rousseau), utilitarismo (Bentham).</li>
+              <li>• Surgimiento del concepto de <strong>"bien común"</strong>.</li>
+            </ul>
+          </div>
+
+          <!-- Revolución Industrial -->
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-amber-400 space-y-3">
+            <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold">Revolución Industrial (s. XIX)</span>
+            <h3 class="font-serif text-lg font-bold text-white">Bienestar como respuesta a la cuestión social</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div class="bg-rose-500/15 border border-rose-400/30 p-3 rounded-xl">
+                <p class="font-bold text-rose-300 mb-1">Problemas emergentes:</p>
+                <ul class="space-y-1 text-slate-200">
+                  <li>• Pauperismo urbano</li>
+                  <li>• Explotación laboral</li>
+                  <li>• Hacinamiento</li>
+                  <li>• Enfermedades sociales</li>
+                </ul>
+              </div>
+              <div class="bg-emerald-500/15 border border-emerald-400/30 p-3 rounded-xl">
+                <p class="font-bold text-emerald-300 mb-1">Respuestas:</p>
+                <ul class="space-y-1 text-slate-200">
+                  <li>• Primeros seguros sociales (Bismarck, Alemania 1883)</li>
+                  <li>• Movimientos obreros y sindicales</li>
+                  <li>• Legislación laboral protectora</li>
+                  <li>• Nacimiento del Trabajo Social (COS, Settlement Houses)</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 12: 1.3 EVOLUCIÓN HISTÓRICA — SIGLO XX (1900-1975) ==================== -->
+    <section class="slide bg-mesh-6" data-title="12. Siglo XX: Consolidación del Estado de Bienestar">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-4 z-10">
+        <div class="anim-up">
+          <span class="text-xs font-bold uppercase tracking-widest text-emerald-300">1.3 Evolución Histórica del Concepto de Bienestar · Línea Temporal (3/4)</span>
+          <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-1">Siglo XX: Consolidación del Estado de Bienestar</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 anim-up delay-1">
+          <!-- 1900 - 1945 Fundamentos -->
+          <div class="lg:col-span-5 tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-amber-400 space-y-3">
+            <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold">1900 – 1945: Fundamentos</span>
+            <div class="bg-white/5 p-3.5 rounded-xl border border-white/10 space-y-2 text-xs md:text-sm">
+              <p class="font-bold text-amber-300">Informe Beveridge (1942, Reino Unido):</p>
+              <p class="text-white italic">"De la cuna a la tumba"</p>
+              <p class="text-slate-200"><strong>Cinco gigantes a combatir:</strong> Miseria, enfermedad, ignorancia, suciedad, ociosidad.</p>
+            </div>
+            <div class="bg-sky-500/15 p-3.5 rounded-xl border border-sky-400/30 text-xs md:text-sm">
+              <p class="font-bold text-sky-300">New Deal (EE.UU., 1933):</p>
+              <p class="text-slate-200 mt-1">Intervención estatal en economía y sociedad.</p>
+            </div>
+          </div>
+
+          <!-- 1945 - 1975 Edad de Oro -->
+          <div class="lg:col-span-7 tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-emerald-400 space-y-3">
+            <span class="px-3 py-1 rounded-full bg-emerald-400 text-slate-950 text-xs font-extrabold">1945 – 1975: Edad de Oro</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="bg-white/5 p-3 rounded-xl border border-white/10 space-y-1.5">
+                <p class="font-bold text-emerald-300">Modelos de Estado de Bienestar:</p>
+                <p>• <strong>Nórdico (Suecia):</strong> Universal, redistributivo</p>
+                <p>• <strong>Continental (Alemania):</strong> Corporativista, basado en empleo</p>
+                <p>• <strong>Anglosajón (Reino Unido):</strong> Residual, focalizado</p>
+                <p>• <strong>Mediterráneo (España):</strong> Familiarista, fragmentado</p>
+              </div>
+              <div class="bg-emerald-500/15 p-3 rounded-xl border border-emerald-400/30 space-y-1.5">
+                <p class="font-bold text-amber-300">Expansión de sistemas de:</p>
+                <p>• Seguridad social universal</p>
+                <p>• Educación pública</p>
+                <p>• Salud pública</p>
+                <p>• Vivienda social</p>
+                <p>• Servicios sociales</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 13: 1.3 EVOLUCIÓN HISTÓRICA — 1975-2000 Y 2000-ACTUALIDAD ==================== -->
+    <section class="slide bg-mesh-7" data-title="13. Crisis Neoliberal y Nuevos Paradigmas (1975-Actualidad)">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-4 z-10">
+        <div class="anim-up">
+          <span class="text-xs font-bold uppercase tracking-widest text-amber-300">1.3 Evolución Histórica del Concepto de Bienestar · Línea Temporal (4/4)</span>
+          <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-1">Reestructuración Neoliberal y Paradigmas Contemporáneos</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 anim-up delay-1">
+          <!-- 1975 - 2000 -->
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-rose-400 space-y-3">
+            <span class="px-3 py-1 rounded-full bg-rose-400 text-slate-950 text-xs font-extrabold">1975 – 2000: Crisis y Reestructuración</span>
+            <ul class="text-xs md:text-sm text-slate-200 space-y-2.5 bg-white/5 p-4 rounded-xl border border-white/10">
+              <li>• <strong>Crisis del petróleo (1973):</strong> Cuestionamiento del modelo.</li>
+              <li>• <strong>Neoliberalismo (Thatcher, Reagan):</strong> Reducción del Estado.</li>
+              <li>• Privatizaciones y focalización.</li>
+              <li>• Emergencia del concepto de <strong>"activación"</strong> y <strong>"workfare"</strong>.</li>
+            </ul>
+          </div>
+
+          <!-- 2000 - Actualidad -->
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-teal-400 space-y-3">
+            <span class="px-3 py-1 rounded-full bg-teal-400 text-slate-950 text-xs font-extrabold">2000 – Actualidad: Nuevos Paradigmas</span>
+            <ul class="text-xs md:text-sm text-slate-200 space-y-2 bg-white/5 p-4 rounded-xl border border-white/10">
+              <li>• <strong>Enfoque de inversión social:</strong> Capital humano.</li>
+              <li>• <strong>Desarrollo sostenible:</strong> Agenda 2030 (ODS).</li>
+              <li>• <strong>Bienestar subjetivo:</strong> Felicidad nacional bruta (Bután).</li>
+              <li>• <strong>Digitalización:</strong> e-government, servicios digitales.</li>
+              <li>• <strong>Desafíos:</strong> Envejecimiento, migración, cambio climático, pandemias.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 14: 1.3 DIMENSIONES — A. BIENESTAR OBJETIVO (PARTE 1) ==================== -->
+    <section class="slide bg-mesh-1" data-title="14. Bienestar Objetivo: Económica, Salud y Educativa">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-4 z-10">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 anim-up">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-emerald-300">1.3 Dimensiones del Bienestar · A. Bienestar Objetivo (1/2)</span>
+            <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-0.5">Bienestar Objetivo: Indicadores Principales</h2>
+          </div>
+          <div class="glass-light-badge p-1.5 rounded-xl flex items-center gap-2 self-start">
+            <img src="2.png" alt="Indicadores materiales y sociales" class="w-9 h-9 object-contain" onerror="this.style.display='none'" />
+            <span class="text-[11px] font-bold text-slate-900 pr-2">Condiciones Medibles</span>
+          </div>
+        </div>
+
+        <div class="glass-card p-3 rounded-xl text-xs md:text-sm text-slate-100 border-l-4 border-l-sky-400 anim-up delay-1">
+          <strong>Definición:</strong> Condiciones materiales y sociales medibles que determinan el nivel de vida de las personas.
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 anim-up delay-2">
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-sky-400">
+            <h3 class="font-bold text-base text-sky-300 mb-3">1. Dimensión Económica</h3>
+            <ul class="text-xs md:text-sm text-slate-200 space-y-2">
+              <li>• Ingreso per cápita</li>
+              <li>• Tasa de pobreza y pobreza extrema</li>
+              <li>• Coeficiente de Gini (desigualdad)</li>
+              <li>• Acceso a empleo digno</li>
+              <li>• Seguridad económica</li>
+            </ul>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-emerald-400">
+            <h3 class="font-bold text-base text-emerald-300 mb-3">2. Dimensión Salud</h3>
+            <ul class="text-xs md:text-sm text-slate-200 space-y-2">
+              <li>• Esperanza de vida</li>
+              <li>• Mortalidad infantil y materna</li>
+              <li>• Acceso a servicios de salud</li>
+              <li>• Cobertura de vacunación</li>
+              <li>• Prevalencia de enfermedades</li>
+            </ul>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-amber-400">
+            <h3 class="font-bold text-base text-amber-300 mb-3">3. Dimensión Educativa</h3>
+            <ul class="text-xs md:text-sm text-slate-200 space-y-2">
+              <li>• Tasa de alfabetización</li>
+              <li>• Años promedio de escolaridad</li>
+              <li>• Acceso a educación de calidad</li>
+              <li>• Deserción escolar</li>
+              <li>• Competencias adquiridas</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 15: 1.3 DIMENSIONES — A. BIENESTAR OBJETIVO (PARTE 2 E INSTRUMENTOS) ==================== -->
+    <section class="slide bg-mesh-8" data-title="15. Bienestar Objetivo: Habitacional, Ambiental, Seguridad e Instrumentos">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-3.5 z-10">
+        <div class="anim-up">
+          <span class="text-xs font-bold uppercase tracking-widest text-emerald-300">1.3 Dimensiones del Bienestar · A. Bienestar Objetivo (2/2)</span>
+          <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-0.5">Dimensiones Complementarias e Instrumentos de Medición</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 anim-up delay-1">
+          <div class="tilt-card glass-card rounded-2xl p-4 border-t-4 border-t-amber-400">
+            <h3 class="font-bold text-sm md:text-base text-amber-300 mb-2">4. Dimensión Habitacional</h3>
+            <ul class="text-xs text-slate-200 space-y-1.5">
+              <li>• Acceso a vivienda digna</li>
+              <li>• Servicios básicos (agua, saneamiento, electricidad)</li>
+              <li>• Hacinamiento</li>
+              <li>• Seguridad de tenencia</li>
+              <li>• Calidad de construcción</li>
+            </ul>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-4 border-t-4 border-t-teal-400">
+            <h3 class="font-bold text-sm md:text-base text-teal-300 mb-2">5. Dimensión Ambiental</h3>
+            <ul class="text-xs text-slate-200 space-y-1.5">
+              <li>• Calidad del aire y agua</li>
+              <li>• Acceso a espacios verdes</li>
+              <li>• Gestión de residuos</li>
+              <li>• Contaminación</li>
+              <li>• Vulnerabilidad a desastres</li>
+            </ul>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-4 border-t-4 border-t-rose-400">
+            <h3 class="font-bold text-sm md:text-base text-rose-300 mb-2">6. Dimensión Seguridad</h3>
+            <ul class="text-xs text-slate-200 space-y-1.5">
+              <li>• Tasa de criminalidad</li>
+              <li>• Violencia intrafamiliar</li>
+              <li>• Seguridad jurídica</li>
+              <li>• Protección social</li>
+              <li>• Estabilidad política</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-r from-sky-900/60 to-emerald-900/60 border border-sky-400/35 rounded-2xl p-4 anim-up delay-2">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-2">Instrumentos de Medición del Bienestar Objetivo</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <div class="bg-white/10 p-2.5 rounded-xl font-semibold text-white">• IDH (Índice de Desarrollo Humano - PNUD)</div>
+            <div class="bg-white/10 p-2.5 rounded-xl font-semibold text-white">• IPM (Índice de Pobreza Multidimensional)</div>
+            <div class="bg-white/10 p-2.5 rounded-xl font-semibold text-white">• Índice de Progreso Social</div>
+            <div class="bg-white/10 p-2.5 rounded-xl font-semibold text-white">• Indicadores ODS (Objetivos de Desarrollo Sostenible)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 16: 1.3 DIMENSIONES — B. BIENESTAR SUBJETIVO ==================== -->
+    <section class="slide bg-mesh-5" data-title="16. B. Bienestar Subjetivo (Cognitiva, Afectiva, Eudaimónica)">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-3.5 z-10">
+        <div class="anim-up">
+          <span class="text-xs font-bold uppercase tracking-widest text-purple-300">1.3 Dimensiones del Bienestar · B. Bienestar Subjetivo</span>
+          <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-0.5">Bienestar Subjetivo: Componentes e Instrumentos</h2>
+          <p class="text-xs md:text-sm text-slate-200 mt-1.5 glass-card p-2.5 rounded-xl border-l-4 border-l-purple-400">
+            <strong>Definición:</strong> Evaluación cognitiva y afectiva que las personas hacen de su propia vida.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5 anim-up delay-1">
+          <!-- Cognitiva -->
+          <div class="tilt-card glass-card rounded-2xl p-4 border-t-4 border-t-sky-400 space-y-2">
+            <h3 class="font-bold text-sm text-sky-300">Dimensión Cognitiva (Satisfacción con la vida)</h3>
+            <p class="text-xs text-slate-200">• Evaluación global de la vida</p>
+            <p class="text-xs font-bold text-white">• Satisfacción con dominios específicos:</p>
+            <div class="grid grid-cols-2 gap-1.5 text-xs text-slate-200 bg-white/5 p-2.5 rounded-xl">
+              <span>- Trabajo</span><span>- Relaciones</span>
+              <span>- Salud</span><span>- Situación económica</span>
+              <span>- Vivienda</span><span>- Comunidad</span>
+            </div>
+          </div>
+
+          <!-- Afectiva -->
+          <div class="tilt-card glass-card rounded-2xl p-4 border-t-4 border-t-amber-400 space-y-2 text-xs">
+            <h3 class="font-bold text-sm text-amber-300">Dimensión Afectiva (Balance emocional)</h3>
+            <div class="bg-emerald-500/15 p-2.5 rounded-xl border border-emerald-400/25">
+              <p class="font-bold text-emerald-300">Afectos positivos:</p>
+              <p class="text-slate-200 mt-0.5">Alegría, gratitud, serenidad, interés</p>
+            </div>
+            <div class="bg-rose-500/15 p-2.5 rounded-xl border border-rose-400/25">
+              <p class="font-bold text-rose-300">Afectos negativos:</p>
+              <p class="text-slate-200 mt-0.5">Tristeza, ansiedad, ira, frustración</p>
+            </div>
+            <p class="text-slate-200"><strong>Balance hedónico:</strong> Frecuencia de emociones positivas vs. negativas.</p>
+          </div>
+
+          <!-- Eudaimónica -->
+          <div class="tilt-card glass-card rounded-2xl p-4 border-t-4 border-t-emerald-400 space-y-1.5 text-xs">
+            <h3 class="font-bold text-sm text-emerald-300">Dimensión Eudaimónica (Según Carol Ryff)</h3>
+            <ul class="space-y-1 text-slate-200">
+              <li>• <strong>Autoaceptación:</strong> Actitud positiva hacia uno mismo</li>
+              <li>• <strong>Relaciones positivas:</strong> Vínculos cálidos y confiables</li>
+              <li>• <strong>Autonomía:</strong> Autodeterminación e independencia</li>
+              <li>• <strong>Dominio del entorno:</strong> Capacidad de gestionar la vida</li>
+              <li>• <strong>Propósito vital:</strong> Metas y sentido de dirección</li>
+              <li>• <strong>Crecimiento personal:</strong> Desarrollo continuo</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-xl p-3 anim-up delay-2">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">Instrumentos de Medición: </span>
+          <span class="text-xs text-slate-100">Escala de Satisfacción con la Vida (SWLS - Diener) · Escala de Bienestar Psicológico (Ryff) · PANAS (Afecto Positivo y Negativo) · Índice de Felicidad Nacional (Bután) · Cantril Ladder (Escalera de la vida).</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 17: 1.3 DIMENSIONES — C. INTEGRACIÓN OBJETIVO Y SUBJETIVO ==================== -->
+    <section class="slide bg-mesh-2" data-title="17. C. Integración Objetivo-Subjetivo y Modelo Integrado">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-4 z-10">
+        <div class="anim-up">
+          <span class="text-xs font-bold uppercase tracking-widest text-amber-300">1.3 Dimensiones del Bienestar · C. Integración</span>
+          <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-0.5">Integración: Bienestar Objetivo y Subjetivo</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 anim-up delay-1">
+          <div class="lg:col-span-6 glass-card rounded-2xl p-5 border-t-4 border-t-sky-400 space-y-3">
+            <h3 class="font-serif font-bold text-base text-sky-300">¿Por qué no siempre coinciden?</h3>
+            <p class="text-xs md:text-sm text-slate-200 leading-relaxed">
+              Significa que mejorar las condiciones materiales no garantiza automáticamente una mayor felicidad o satisfacción personal.
+            </p>
+            <div class="space-y-2 text-xs">
+              <div class="bg-rose-500/15 border border-rose-400/25 p-3 rounded-xl text-slate-100">
+                • Una persona con <strong>altos ingresos</strong> puede sentirse estresada, sola o insatisfecha.
+              </div>
+              <div class="bg-emerald-500/15 border border-emerald-400/25 p-3 rounded-xl text-slate-100">
+                • Una persona con <strong>ingresos modestos</strong> puede sentirse feliz gracias a sus relaciones familiares, comunidad o sentido de propósito.
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 glass-card rounded-2xl p-5 border-t-4 border-t-emerald-400 space-y-2.5">
+            <h3 class="font-serif font-bold text-base text-emerald-300">Factores Mediadores</h3>
+            <ul class="text-xs md:text-sm text-slate-200 space-y-2">
+              <li>• <strong>Valores culturales:</strong> Lo que se considera "buena vida"</li>
+              <li>• <strong>Expectativas personales:</strong> Aspiraciones vs. logros</li>
+              <li>• <strong>Relaciones sociales:</strong> Capital social y apoyo</li>
+              <li>• <strong>Sentido de control:</strong> Agencia y autonomía</li>
+              <li>• <strong>Salud mental:</strong> Resiliencia y afrontamiento</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-r from-amber-500/25 via-sky-500/25 to-emerald-500/25 border border-amber-400/45 rounded-2xl p-4 text-center shadow-lg anim-up delay-2">
+          <p class="text-[11px] font-extrabold uppercase tracking-widest text-amber-300">Modelo Integrado del Bienestar</p>
+          <p class="font-serif text-base md:text-xl font-bold text-white mt-1">
+            Bienestar Integral = <span class="text-amber-300">f</span> (Condiciones Objetivas + Evaluación Subjetiva + Contexto Cultural)
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 18: FENÓMENOS PARADÓJICOS (1) - PARADOJA DE EASTERLIN ==================== -->
+    <section class="slide bg-mesh-4" data-title="18. Fenómenos Paradójicos: Paradoja de Easterlin">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-4 z-10">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 anim-up">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-md bg-rose-400 text-slate-950 text-xs font-extrabold">Fenómenos Paradójicos · 1 de 3</span>
+            <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-1">Paradoja de Easterlin</h2>
+          </div>
+          <div class="glass-card px-4 py-2 rounded-xl text-xs">
+            <span class="font-bold text-amber-300">Autor:</span> <span class="font-semibold text-white">Economista Richard Easterlin (1974)</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 anim-up delay-1">
+          <div class="lg:col-span-6 glass-card rounded-2xl p-5 border-t-4 border-t-sky-400 space-y-3">
+            <h3 class="font-bold text-base text-sky-300">¿Qué plantea?</h3>
+            <p class="text-xs md:text-sm text-slate-200 leading-relaxed">
+              Dentro de un mismo país, las personas con mayores ingresos suelen reportar más satisfacción que las de menores ingresos. Sin embargo, cuando una sociedad alcanza cierto nivel de desarrollo económico, el crecimiento continuo de los ingresos ya no produce aumentos significativos en la felicidad promedio.
+            </p>
+          </div>
+
+          <div class="lg:col-span-6 glass-card rounded-2xl p-5 border-t-4 border-t-amber-400 space-y-2.5 text-xs md:text-sm">
+            <h3 class="font-bold text-base text-amber-300">Ejemplo</h3>
+            <p class="text-slate-200">Un incremento de ingresos puede mejorar notablemente la calidad de vida de una familia pobre porque satisface necesidades básicas. Pero cuando estas necesidades ya están cubiertas, más dinero no necesariamente genera más felicidad y otros factores adquieren mayor importancia:</p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs pt-1">
+              <span class="bg-white/10 px-2.5 py-1.5 rounded-lg text-emerald-200 font-semibold">• Relaciones sociales</span>
+              <span class="bg-white/10 px-2.5 py-1.5 rounded-lg text-emerald-200 font-semibold">• Salud mental</span>
+              <span class="bg-white/10 px-2.5 py-1.5 rounded-lg text-emerald-200 font-semibold">• Seguridad</span>
+              <span class="bg-white/10 px-2.5 py-1.5 rounded-lg text-emerald-200 font-semibold">• Tiempo libre</span>
+              <span class="bg-white/10 px-2.5 py-1.5 rounded-lg text-emerald-200 font-semibold sm:col-span-2">• Participación comunitaria</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-emerald-500/20 border-l-4 border-l-emerald-400 rounded-r-2xl p-4 text-xs md:text-sm text-emerald-100 anim-up delay-2">
+          <strong>Implicación para Trabajo Social:</strong> El desarrollo social no debe medirse solamente por el crecimiento económico, sino también por la calidad de las relaciones humanas y el bienestar integral.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 19: FENÓMENOS PARADÓJICOS (2) - ADAPTACIÓN HEDÓNICA ==================== -->
+    <section class="slide bg-mesh-7" data-title="19. Fenómenos Paradójicos: Adaptación Hedónica">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-4 z-10">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 anim-up">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-md bg-amber-400 text-slate-950 text-xs font-extrabold">Fenómenos Paradójicos · 2 de 3</span>
+            <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-1">Adaptación Hedónica ("Cinta Hedónica")</h2>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 anim-up delay-1">
+          <div class="lg:col-span-5 glass-card rounded-2xl p-5 border-t-4 border-t-purple-400 space-y-3">
+            <h3 class="font-bold text-base text-purple-300">¿Qué plantea?</h3>
+            <p class="text-xs md:text-sm text-slate-200 leading-relaxed">
+              Las personas tienden a acostumbrarse rápidamente a cambios positivos o negativos en sus condiciones de vida. Después de un tiempo, vuelven a un nivel relativamente estable de satisfacción.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 glass-card rounded-2xl p-5 border-t-4 border-t-amber-400 space-y-3 text-xs md:text-sm">
+            <h3 class="font-bold text-base text-amber-300">Ejemplo</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bg-sky-500/15 border border-sky-400/25 p-3 rounded-xl">
+                <p class="font-bold text-sky-300 mb-1">Estímulo inicial:</p>
+                <p class="text-slate-200">Una persona compra una vivienda nueva, obtiene un aumento salarial o adquiere un automóvil.</p>
+              </div>
+              <div class="bg-rose-500/15 border border-rose-400/25 p-3 rounded-xl">
+                <p class="font-bold text-rose-300 mb-1">Meses después:</p>
+                <p class="text-slate-200">La mejora se vuelve normal, el entusiasmo disminuye y la felicidad retorna a niveles similares a los previos.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-amber-500/20 border-l-4 border-l-amber-400 rounded-r-2xl p-4 text-xs md:text-sm text-amber-100 anim-up delay-2">
+          <strong>Implicación:</strong> Las políticas públicas orientadas únicamente a mejorar condiciones materiales pueden tener efectos limitados sobre la felicidad a largo plazo si no consideran dimensiones psicológicas y sociales.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 20: FENÓMENOS PARADÓJICOS (3) - COMPARACIÓN SOCIAL ==================== -->
+    <section class="slide bg-mesh-5" data-title="20. Fenómenos Paradójicos: Comparación Social">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-4 z-10">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 anim-up">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-400 text-slate-950 text-xs font-extrabold">Fenómenos Paradójicos · 3 de 3</span>
+            <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-1">Comparación Social</h2>
+          </div>
+          <div class="glass-card px-4 py-2 rounded-xl text-xs">
+            <span class="font-bold text-sky-300">Base teórica:</span> <span class="font-semibold text-white">Teoría de Leon Festinger (1954)</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 anim-up delay-1">
+          <div class="lg:col-span-5 glass-card rounded-2xl p-5 border-t-4 border-t-sky-400 space-y-3">
+            <h3 class="font-bold text-base text-sky-300">¿Qué plantea?</h3>
+            <p class="text-xs md:text-sm text-slate-200 leading-relaxed">
+              Las personas evalúan su bienestar comparándose con otras personas o grupos de referencia. Por ello, la percepción de bienestar depende no solo de lo que se posee, sino también de cómo se percibe la posición propia respecto a los demás.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 glass-card rounded-2xl p-5 border-t-4 border-t-emerald-400 space-y-3 text-xs md:text-sm">
+            <h3 class="font-bold text-base text-emerald-300">Ejemplo</h3>
+            <p class="text-slate-200">Una persona que gana <strong class="text-amber-300">S/ 4,000 al mes</strong> puede sentirse:</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bg-emerald-500/15 border border-emerald-400/30 p-3 rounded-xl">
+                <p class="font-bold text-emerald-300">Satisfecha</p>
+                <p class="text-slate-200 mt-1">Si la mayoría de su entorno gana menos.</p>
+              </div>
+              <div class="bg-rose-500/15 border border-rose-400/30 p-3 rounded-xl">
+                <p class="font-bold text-rose-300">Insatisfecha</p>
+                <p class="text-slate-200 mt-1">Si se compara con personas que ganan S/ 10,000.</p>
+              </div>
+            </div>
+            <p class="text-xs text-sky-200 italic">Objetivamente mantiene el mismo ingreso, pero subjetivamente su bienestar cambia.</p>
+          </div>
+        </div>
+
+        <div class="bg-sky-500/20 border-l-4 border-l-sky-400 rounded-r-2xl p-4 text-xs md:text-sm text-sky-100 anim-up delay-2">
+          <strong>Implicación:</strong> Las desigualdades sociales influyen en la satisfacción vital, incluso cuando las necesidades básicas están cubiertas.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 21: 1.4 BIENESTAR SOCIAL COMO OBJETO DEL TRABAJO SOCIAL ==================== -->
+    <section class="slide bg-mesh-1" data-title="21. 1.4 Bienestar Social como Objeto del Trabajo Social">
+      <div class="max-w-6xl mx-auto w-full my-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-center z-10">
+        <div class="lg:col-span-8 space-y-4 anim-up">
+          <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold uppercase tracking-wider">1.4 Bienestar Social como Objeto del Trabajo Social</span>
+          <h2 class="font-serif text-2xl md:text-3xl font-bold text-white">A. El Bienestar Social: Razón de Ser del Trabajo Social</h2>
+
+          <div class="glass-card border-l-4 border-l-emerald-400 rounded-2xl p-6 shadow-xl space-y-3">
+            <span class="text-xs font-extrabold uppercase tracking-widest text-emerald-300">Definición Global del Trabajo Social (IFSW, 2014)</span>
+            <blockquote class="font-serif text-base md:text-lg italic text-white leading-relaxed">
+              "El Trabajo Social es una profesión basada en la práctica y una disciplina académica que promueve el cambio y el desarrollo social, la cohesión social, y el fortalecimiento y la liberación de las personas. Los principios de la justicia social, los derechos humanos, la responsabilidad colectiva y el respeto a la diversidad son fundamentales para el trabajo social."
+            </blockquote>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 flex flex-col items-center anim-up delay-2">
+          <div class="glass-card rounded-2xl p-5 flex flex-col items-center text-center space-y-3">
+            <div class="glass-light-badge p-3 rounded-2xl shadow-lg float-anim">
+              <img src="5.jpg" alt="Cohesión social, trabajo colectivo y desarrollo" class="w-40 h-40 object-contain rounded-xl" onerror="this.style.display='none'" />
+            </div>
+            <p class="text-xs font-bold text-amber-300 uppercase tracking-wider">Cohesión y Cambio Social</p>
+            <p class="text-xs text-slate-200 leading-relaxed">Fortalecimiento y liberación de personas, familias y comunidades desde la justicia social.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 22: 1.4 B.1 NIVELES DE INTERVENCIÓN ==================== -->
+    <section class="slide bg-mesh-3" data-title="22. B.1 Niveles de Intervención (Micro, Meso, Macro)">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-4 z-10">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 anim-up">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-emerald-300">1.4 B. Bienestar Social como Objeto de Intervención</span>
+            <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-0.5">B.1. Niveles de Intervención</h2>
+          </div>
+          <div class="glass-light-badge p-1 rounded-xl flex items-center gap-2 self-start">
+            <img src="5.jpg" alt="Práctica multinivel" class="w-9 h-9 object-contain rounded-lg" onerror="this.style.display='none'" />
+            <span class="text-[11px] font-bold text-slate-900 pr-2">Micro · Meso · Macro</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 anim-up delay-1">
+          <!-- Micro -->
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-sky-400 flex flex-col justify-between space-y-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-sky-400/20 text-sky-300 text-xs font-bold">Nivel Micro</span>
+              <h3 class="font-serif font-bold text-lg text-white mt-1.5">Individual / Familiar</h3>
+              <p class="text-xs text-slate-200 mt-1"><strong>Objetivo:</strong> Mejorar el bienestar de personas y familias.</p>
+              <p class="text-xs font-bold text-sky-300 mt-3 mb-1">Estrategias:</p>
+              <ul class="text-xs text-slate-200 space-y-1">
+                <li>• Intervención en crisis</li>
+                <li>• Orientación y consejería</li>
+                <li>• Gestión de casos</li>
+                <li>• Desarrollo de capacidades personales</li>
+                <li>• Acceso a recursos y servicios</li>
+              </ul>
+            </div>
+            <div class="bg-sky-400/15 border border-sky-300/25 p-3 rounded-xl text-xs text-sky-100">
+              <strong>Ejemplo:</strong> Acompañamiento a familia en situación de violencia.
+            </div>
+          </div>
+
+          <!-- Meso -->
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-emerald-400 flex flex-col justify-between space-y-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-emerald-400/20 text-emerald-300 text-xs font-bold">Nivel Meso</span>
+              <h3 class="font-serif font-bold text-lg text-white mt-1.5">Grupal / Comunitario</h3>
+              <p class="text-xs text-slate-200 mt-1"><strong>Objetivo:</strong> Fortalecer redes y cohesión social.</p>
+              <p class="text-xs font-bold text-emerald-300 mt-3 mb-1">Estrategias:</p>
+              <ul class="text-xs text-slate-200 space-y-1">
+                <li>• Trabajo con grupos</li>
+                <li>• Desarrollo comunitario</li>
+                <li>• Organización social</li>
+                <li>• Fortalecimiento de capital social</li>
+                <li>• Proyectos participativos</li>
+              </ul>
+            </div>
+            <div class="bg-emerald-400/15 border border-emerald-300/25 p-3 rounded-xl text-xs text-emerald-100">
+              <strong>Ejemplo:</strong> Programa de desarrollo comunitario en barrio vulnerable.
+            </div>
+          </div>
+
+          <!-- Macro -->
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-amber-400 flex flex-col justify-between space-y-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-amber-400/20 text-amber-300 text-xs font-bold">Nivel Macro</span>
+              <h3 class="font-serif font-bold text-lg text-white mt-1.5">Societal / Político</h3>
+              <p class="text-xs text-slate-200 mt-1"><strong>Objetivo:</strong> Transformar estructuras que generan desigualdad.</p>
+              <p class="text-xs font-bold text-amber-300 mt-3 mb-1">Estrategias:</p>
+              <ul class="text-xs text-slate-200 space-y-1">
+                <li>• Incidencia en políticas públicas</li>
+                <li>• Advocacy y defensa de derechos</li>
+                <li>• Investigación social aplicada</li>
+                <li>• Planificación social</li>
+                <li>• Evaluación de programas sociales</li>
+              </ul>
+            </div>
+            <div class="bg-amber-400/15 border border-amber-300/25 p-3 rounded-xl text-xs text-amber-100">
+              <strong>Ejemplo:</strong> Campaña por ley de protección a personas mayores.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 23: 1.4 B.2 FUNCIONES DEL TRABAJO SOCIAL (PARTE 1) ==================== -->
+    <section class="slide bg-mesh-6" data-title="23. B.2 Funciones del Trabajo Social (1/2)">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-4 z-10">
+        <div class="anim-up">
+          <span class="text-xs font-bold uppercase tracking-widest text-sky-300">1.4 Bienestar Social como Objeto del Trabajo Social</span>
+          <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-0.5">B.2. Funciones del Trabajo Social para el Bienestar (1/2)</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 anim-up delay-1">
+          <div class="tilt-card glass-card rounded-2xl p-5 border-l-4 border-l-sky-400">
+            <h3 class="font-bold text-base text-sky-300 mb-2">1. Función de Diagnóstico</h3>
+            <ul class="text-xs md:text-sm text-slate-200 space-y-1.5">
+              <li>• Evaluación de necesidades sociales</li>
+              <li>• Análisis de situaciones problemáticas</li>
+              <li>• Identificación de recursos y potencialidades</li>
+              <li>• Mapeo de redes de apoyo</li>
+            </ul>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-5 border-l-4 border-l-emerald-400">
+            <h3 class="font-bold text-base text-emerald-300 mb-2">2. Función de Intervención Directa</h3>
+            <ul class="text-xs md:text-sm text-slate-200 space-y-1.5">
+              <li>• Atención individualizada</li>
+              <li>• Mediación y resolución de conflictos</li>
+              <li>• Apoyo psicosocial</li>
+              <li>• Educación social</li>
+              <li>• Gestión de prestaciones</li>
+            </ul>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-5 border-l-4 border-l-amber-400">
+            <h3 class="font-bold text-base text-amber-300 mb-2">3. Función de Coordinación</h3>
+            <ul class="text-xs md:text-sm text-slate-200 space-y-1.5">
+              <li>• Articulación intersectorial</li>
+              <li>• Trabajo en red</li>
+              <li>• Derivación a servicios especializados</li>
+              <li>• Coordinación de recursos comunitarios</li>
+            </ul>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-5 border-l-4 border-l-purple-400">
+            <h3 class="font-bold text-base text-purple-300 mb-2">4. Función de Promoción</h3>
+            <ul class="text-xs md:text-sm text-slate-200 space-y-1.5">
+              <li>• Prevención de problemáticas sociales</li>
+              <li>• Promoción de derechos</li>
+              <li>• Sensibilización comunitaria</li>
+              <li>• Empoderamiento de poblaciones</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 24: 1.4 B.2 FUNCIONES DEL TRABAJO SOCIAL (PARTE 2) ==================== -->
+    <section class="slide bg-mesh-8" data-title="24. B.2 Funciones del Trabajo Social (2/2)">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-4 z-10">
+        <div class="anim-up">
+          <span class="text-xs font-bold uppercase tracking-widest text-emerald-300">1.4 Bienestar Social como Objeto del Trabajo Social</span>
+          <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-0.5">B.2. Funciones del Trabajo Social para el Bienestar (2/2)</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 anim-up delay-1">
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-sky-400">
+            <h3 class="font-bold text-base text-sky-300 mb-3">5. Función de Planificación</h3>
+            <ul class="text-xs md:text-sm text-slate-200 space-y-2">
+              <li>• Diseño de programas y proyectos</li>
+              <li>• Planificación estratégica</li>
+              <li>• Gestión de servicios sociales</li>
+              <li>• Evaluación de impacto</li>
+            </ul>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-emerald-400">
+            <h3 class="font-bold text-base text-emerald-300 mb-3">6. Función de Investigación</h3>
+            <ul class="text-xs md:text-sm text-slate-200 space-y-2">
+              <li>• Diagnósticos sociales</li>
+              <li>• Investigación-acción participativa</li>
+              <li>• Sistematización de experiencias</li>
+              <li>• Producción de conocimiento</li>
+            </ul>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-amber-400">
+            <h3 class="font-bold text-base text-amber-300 mb-3">7. Función de Defensa de Derechos</h3>
+            <ul class="text-xs md:text-sm text-slate-200 space-y-2">
+              <li>• Advocacy individual y colectivo</li>
+              <li>• Denuncia de injusticias</li>
+              <li>• Promoción de cambios legislativos</li>
+              <li>• Vigilancia de políticas públicas</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-3.5 text-center text-xs md:text-sm text-slate-200 anim-up delay-2">
+          Articulación integral de las <strong class="text-amber-300">7 funciones profesionales</strong> orientadas a garantizar el bienestar social y los derechos humanos.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 25: 1.4 B.3 PRINCIPIOS ORIENTADORES ==================== -->
+    <section class="slide bg-mesh-4" data-title="25. B.3 Principios Orientadores del Trabajo Social">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-4 z-10">
+        <div class="anim-up">
+          <span class="text-xs font-bold uppercase tracking-widest text-amber-300">1.4 Bienestar Social como Objeto del Trabajo Social</span>
+          <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-0.5">B.3. Principios Orientadores</h2>
+          <p class="text-xs text-slate-300 mt-0.5">El Trabajo Social promueve el bienestar basándose en cuatro principios ético-políticos:</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 anim-up delay-1">
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-amber-400">
+            <h3 class="font-serif font-bold text-base text-amber-300 mb-2">1. Justicia Social</h3>
+            <ul class="text-xs md:text-sm text-slate-200 space-y-1.5">
+              <li>• Distribución equitativa de recursos</li>
+              <li>• Igualdad de oportunidades</li>
+              <li>• Lucha contra la discriminación</li>
+              <li>• Inclusión de grupos vulnerables</li>
+            </ul>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-sky-400">
+            <h3 class="font-serif font-bold text-base text-sky-300 mb-2">2. Derechos Humanos</h3>
+            <ul class="text-xs md:text-sm text-slate-200 space-y-1.5">
+              <li>• Dignidad inherente de toda persona</li>
+              <li>• Universalidad e indivisibilidad</li>
+              <li>• Participación y autodeterminación</li>
+              <li>• No discriminación</li>
+            </ul>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-emerald-400">
+            <h3 class="font-serif font-bold text-base text-emerald-300 mb-2">3. Responsabilidad Colectiva</h3>
+            <ul class="text-xs md:text-sm text-slate-200 space-y-1.5">
+              <li>• Interdependencia social</li>
+              <li>• Solidaridad comunitaria</li>
+              <li>• Bien común sobre interés individual</li>
+              <li>• Sostenibilidad intergeneracional</li>
+            </ul>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-purple-400">
+            <h3 class="font-serif font-bold text-base text-purple-300 mb-2">4. Respeto a la Diversidad</h3>
+            <ul class="text-xs md:text-sm text-slate-200 space-y-1.5">
+              <li>• Valoración de diferencias culturales</li>
+              <li>• Enfoque intercultural</li>
+              <li>• Sensibilidad a identidades múltiples</li>
+              <li>• Práctica antiopresiva</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 26: 1.4 B.4 ENFOQUES CONTEMPORÁNEOS EN TRABAJO SOCIAL ==================== -->
+    <section class="slide bg-mesh-5" data-title="26. B.4 Enfoques Contemporáneos en Trabajo Social">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-4 z-10">
+        <div class="anim-up">
+          <span class="text-xs font-bold uppercase tracking-widest text-purple-300">1.4 Bienestar Social como Objeto del Trabajo Social</span>
+          <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-0.5">B.4. Enfoques Contemporáneos en Trabajo Social</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 anim-up delay-1">
+          <div class="tilt-card glass-card rounded-2xl p-4 border-t-4 border-t-emerald-400 space-y-2">
+            <h3 class="font-bold text-sm text-emerald-300">Enfoque de Fortalezas</h3>
+            <ul class="text-xs text-slate-200 space-y-1.5">
+              <li>• Centra en capacidades, no en déficits</li>
+              <li>• Empoderamiento y resiliencia</li>
+              <li>• Personas como agentes de cambio</li>
+              <li>• Co-construcción de soluciones</li>
+            </ul>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-4 border-t-4 border-t-sky-400 space-y-2">
+            <h3 class="font-bold text-sm text-sky-300">Enfoque Basado en Derechos</h3>
+            <ul class="text-xs text-slate-200 space-y-1.5">
+              <li>• Titulares de derechos vs. beneficiarios</li>
+              <li>• Obligaciones del Estado</li>
+              <li>• Exigibilidad y justiciabilidad</li>
+              <li>• Participación significativa</li>
+            </ul>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-4 border-t-4 border-t-rose-400 space-y-2">
+            <h3 class="font-bold text-sm text-rose-300">Enfoque de Género</h3>
+            <ul class="text-xs text-slate-200 space-y-1.5">
+              <li>• Análisis de desigualdades de género</li>
+              <li>• Interseccionalidad</li>
+              <li>• Empoderamiento de mujeres</li>
+              <li>• Masculinidades alternativas</li>
+            </ul>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-4 border-t-4 border-t-amber-400 space-y-2">
+            <h3 class="font-bold text-sm text-amber-300">Enfoque Territorial</h3>
+            <ul class="text-xs text-slate-200 space-y-1.5">
+              <li>• Contexto local como espacio de intervención</li>
+              <li>• Desarrollo endógeno</li>
+              <li>• Participación comunitaria</li>
+              <li>• Gobernanza local</li>
+            </ul>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-4 border-t-4 border-t-purple-400 space-y-2">
+            <h3 class="font-bold text-sm text-purple-300">Enfoque de Curso de Vida</h3>
+            <ul class="text-xs text-slate-200 space-y-1.5">
+              <li>• Intervención según etapa vital</li>
+              <li>• Transiciones críticas</li>
+              <li>• Acumulación de ventajas/desventajas</li>
+              <li>• Prevención en momentos clave</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 27: 1.4 B.5 DESAFÍOS ACTUALES ==================== -->
+    <section class="slide bg-mesh-7" data-title="27. B.5 Desafíos Actuales y Respuestas">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-4 z-10">
+        <div class="anim-up">
+          <span class="text-xs font-bold uppercase tracking-widest text-rose-300">1.4 Bienestar Social como Objeto del Trabajo Social</span>
+          <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-0.5">B.5. Desafíos Actuales</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 anim-up delay-1">
+          <!-- Contexto Global -->
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-rose-400 space-y-3">
+            <span class="px-3 py-1 rounded-full bg-rose-400/20 text-rose-300 text-xs font-extrabold">Contexto Global</span>
+            <h3 class="font-serif text-lg font-bold text-white">Problemáticas y Transformaciones Emergentes</h3>
+            <ul class="text-xs md:text-sm text-slate-200 space-y-2">
+              <li>• Desigualdad creciente</li>
+              <li>• Cambio climático y crisis ambiental</li>
+              <li>• Migraciones masivas</li>
+              <li>• Transformación digital</li>
+              <li>• Envejecimiento poblacional</li>
+              <li>• Nuevas formas de exclusión</li>
+            </ul>
+          </div>
+
+          <!-- Respuestas del Trabajo Social -->
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-emerald-400 space-y-3">
+            <span class="px-3 py-1 rounded-full bg-emerald-400/20 text-emerald-300 text-xs font-extrabold">Respuestas del Trabajo Social</span>
+            <h3 class="font-serif text-lg font-bold text-white">Estrategias de Acción Profesional</h3>
+            <ul class="text-xs md:text-sm text-slate-200 space-y-2">
+              <li>• Innovación en metodologías</li>
+              <li>• Uso de tecnologías digitales</li>
+              <li>• Trabajo interdisciplinario</li>
+              <li>• Investigación basada en evidencia</li>
+              <li>• Práctica reflexiva y crítica</li>
+              <li>• Compromiso con la sostenibilidad</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 28: SÍNTESIS CONCEPTUAL ==================== -->
+    <section class="slide bg-mesh-1" data-title="28. Síntesis Conceptual del Bienestar Social">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-4 z-10">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 anim-up">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-amber-300">Cierre Teórico · Integración</span>
+            <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-0.5">Síntesis Conceptual</h2>
+            <p class="text-xs text-slate-300 mt-0.5">El bienestar social como objeto del Trabajo Social implica:</p>
+          </div>
+          <div class="glass-light-badge p-1.5 rounded-xl flex items-center gap-2 self-start">
+            <img src="3.jpg" alt="Visión holística y participativa" class="w-10 h-10 object-contain rounded-lg" onerror="this.style.display='none'" />
+            <span class="text-[11px] font-bold text-slate-900 pr-2">6 Ejes Articuladores</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 anim-up delay-1">
+          <div class="tilt-card glass-card rounded-2xl p-5 border-l-4 border-l-sky-400">
+            <span class="text-xs font-extrabold text-sky-300">01</span>
+            <h3 class="font-bold text-base text-white mt-1">Visión Holística</h3>
+            <p class="text-xs md:text-sm text-slate-200 mt-1">Una visión holística que integra dimensiones objetivas y subjetivas.</p>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-5 border-l-4 border-l-amber-400">
+            <span class="text-xs font-extrabold text-amber-300">02</span>
+            <h3 class="font-bold text-base text-white mt-1">Compromiso Ético</h3>
+            <p class="text-xs md:text-sm text-slate-200 mt-1">Un compromiso ético con la justicia social y los derechos humanos.</p>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-5 border-l-4 border-l-emerald-400">
+            <span class="text-xs font-extrabold text-emerald-300">03</span>
+            <h3 class="font-bold text-base text-white mt-1">Práctica Multinivel</h3>
+            <p class="text-xs md:text-sm text-slate-200 mt-1">Una práctica multinivel desde lo micro hasta lo macro.</p>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-5 border-l-4 border-l-purple-400">
+            <span class="text-xs font-extrabold text-purple-300">04</span>
+            <h3 class="font-bold text-base text-white mt-1">Enfoque Participativo</h3>
+            <p class="text-xs md:text-sm text-slate-200 mt-1">Un enfoque participativo que reconoce la agencia de las personas.</p>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-5 border-l-4 border-l-rose-400">
+            <span class="text-xs font-extrabold text-rose-300">05</span>
+            <h3 class="font-bold text-base text-white mt-1">Perspectiva Crítica</h3>
+            <p class="text-xs md:text-sm text-slate-200 mt-1">Una perspectiva crítica que cuestiona estructuras de opresión.</p>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-5 border-l-4 border-l-teal-400">
+            <span class="text-xs font-extrabold text-teal-300">06</span>
+            <h3 class="font-bold text-base text-white mt-1">Responsabilidad Profesional</h3>
+            <p class="text-xs md:text-sm text-slate-200 mt-1">Una responsabilidad profesional de contribuir al cambio social.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 29: TRABAJO EN GRUPOS — OBJETIVOS, ROLES Y 6 PERÍODOS ==================== -->
+    <section class="slide bg-mesh-6" data-title="29. Taller Colaborativo: Roles y 6 Grupos Históricos">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-3.5 z-10">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 anim-up">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-emerald-300">Modalidad: Trabajo Colaborativo en Grupos · Duración: 120 min</span>
+            <h2 class="font-serif text-xl md:text-2xl font-bold text-white mt-0.5">Trabajo en Grupos: Evolución Histórica del Concepto de Bienestar</h2>
+          </div>
+        </div>
+
+        <!-- Roles obligatorios -->
+        <div class="glass-card rounded-2xl p-3.5 anim-up delay-1">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-2">Fase 1: Conformación de Grupos (4-5 integrantes · Heterogeneidad) y Roles Obligatorios</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
+            <div class="bg-white/10 p-2.5 rounded-xl">
+              <p class="font-bold text-sky-300">Coordinador/a</p>
+              <p class="text-slate-200 mt-0.5">Organiza el trabajo y tiempos; asegura participación y modera.</p>
+            </div>
+            <div class="bg-white/10 p-2.5 rounded-xl">
+              <p class="font-bold text-emerald-300">Investigador/a</p>
+              <p class="text-slate-200 mt-0.5">Profundiza en contenidos, busca ejemplos y verifica información.</p>
+            </div>
+            <div class="bg-white/10 p-2.5 rounded-xl">
+              <p class="font-bold text-amber-300">Relator/a</p>
+              <p class="text-slate-200 mt-0.5">Sistematiza ideas, redacta conclusiones y prepara exposición.</p>
+            </div>
+            <div class="bg-white/10 p-2.5 rounded-xl">
+              <p class="font-bold text-purple-300">Diseñador/a</p>
+              <p class="text-slate-200 mt-0.5">Elabora material visual y cuida estética del producto.</p>
+            </div>
+            <div class="bg-white/10 p-2.5 rounded-xl">
+              <p class="font-bold text-rose-300">Controlador/a de tiempo</p>
+              <p class="text-slate-200 mt-0.5">Vigila cumplimiento de plazos y gestiona tiempos.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabla de 6 grupos -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 anim-up delay-2 text-xs">
+          <div class="glass-card p-3 rounded-xl border-l-4 border-l-amber-400">
+            <p class="font-extrabold text-amber-300">Grupo 1 · Antigüedad y Edad Media (Hasta s. XV)</p>
+            <p class="text-white font-semibold mt-0.5">Enfoque: Caridad y virtud</p>
+            <p class="text-slate-300 mt-0.5">Palabras clave: Caridad, virtud, eudaimonía, asistencia religiosa.</p>
+          </div>
+          <div class="glass-card p-3 rounded-xl border-l-4 border-l-sky-400">
+            <p class="font-extrabold text-sky-300">Grupo 2 · Renacimiento y Modernidad (s. XV - XVIII)</p>
+            <p class="text-white font-semibold mt-0.5">Enfoque: Humanismo y razón</p>
+            <p class="text-slate-300 mt-0.5">Palabras clave: Humanismo, Leyes de Pobres, Ilustración, bien común.</p>
+          </div>
+          <div class="glass-card p-3 rounded-xl border-l-4 border-l-rose-400">
+            <p class="font-extrabold text-rose-300">Grupo 3 · Revolución Industrial (s. XIX)</p>
+            <p class="text-white font-semibold mt-0.5">Enfoque: Cuestión social</p>
+            <p class="text-slate-300 mt-0.5">Palabras clave: Cuestión social, pauperismo, seguros sociales, movimiento obrero.</p>
+          </div>
+          <div class="glass-card p-3 rounded-xl border-l-4 border-l-emerald-400">
+            <p class="font-extrabold text-emerald-300">Grupo 4 · Consolidación Estado Bienestar (1900 - 1975)</p>
+            <p class="text-white font-semibold mt-0.5">Enfoque: Edad de oro</p>
+            <p class="text-slate-300 mt-0.5">Palabras clave: Informe Beveridge, universalización, derechos sociales, edad de oro.</p>
+          </div>
+          <div class="glass-card p-3 rounded-xl border-l-4 border-l-purple-400">
+            <p class="font-extrabold text-purple-300">Grupo 5 · Crisis y Reestructuración (1975 - 2000)</p>
+            <p class="text-white font-semibold mt-0.5">Enfoque: Neoliberalismo</p>
+            <p class="text-slate-300 mt-0.5">Palabras clave: Neoliberalismo, privatización, focalización, activación.</p>
+          </div>
+          <div class="glass-card p-3 rounded-xl border-l-4 border-l-teal-400">
+            <p class="font-extrabold text-teal-300">Grupo 6 · Paradigmas Contemporáneos (2000 - 2026)</p>
+            <p class="text-white font-semibold mt-0.5">Enfoque: Nuevos desafíos</p>
+            <p class="text-slate-300 mt-0.5">Palabras clave: ODS, sostenibilidad, digitalización, nuevos riesgos sociales.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 30: GUÍA DE ANÁLISIS Y PRODUCTOS VISUALES ==================== -->
+    <section class="slide bg-mesh-8" data-title="30. Guía de Análisis y Productos Visuales">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-3.5 z-10">
+        <div class="anim-up">
+          <span class="text-xs font-bold uppercase tracking-widest text-amber-300">Guía de Trabajo en Grupos · Parte I y Parte II</span>
+          <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-0.5">Dimensiones de Análisis y Producto Visual</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 anim-up delay-1 text-xs">
+          <div class="glass-card p-4 rounded-2xl border-t-4 border-t-sky-400">
+            <h3 class="font-bold text-sm text-sky-300 mb-1.5">A. Contexto Histórico</h3>
+            <p class="text-slate-200">Acontecimientos históricos, sistema económico predominante, estratificación social, problemas sociales urgentes y grupos más vulnerables.</p>
+          </div>
+          <div class="glass-card p-4 rounded-2xl border-t-4 border-t-emerald-400">
+            <h3 class="font-bold text-sm text-emerald-300 mb-1.5">B. Concepto de Bienestar</h3>
+            <p class="text-slate-200">Definición de la época (caridad, asistencia, seguridad social, calidad de vida), población beneficiaria vs. excluida, necesidades prioritarias y valores.</p>
+          </div>
+          <div class="glass-card p-4 rounded-2xl border-t-4 border-t-amber-400">
+            <h3 class="font-bold text-sm text-amber-300 mb-1.5">C. Actores y Respuestas</h3>
+            <p class="text-slate-200">Responsables (Estado, Iglesia, Familia, Mercado, Comunidad, Individuo), instituciones, leyes/programas y al menos 2 ejemplos concretos.</p>
+          </div>
+          <div class="glass-card p-4 rounded-2xl border-t-4 border-t-purple-400">
+            <h3 class="font-bold text-sm text-purple-300 mb-1.5">D. Análisis Crítico</h3>
+            <p class="text-slate-200">Avances y aportes, limitaciones y contradicciones, legado actual y factores de cambio al siguiente período (3 ideas centrales, 2 ejemplos, 1 concepto clave).</p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 anim-up delay-2">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-300 mb-2">Parte II: Opciones de Material Visual (35 minutos)</p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="bg-white/10 p-3 rounded-xl">
+              <p class="font-bold text-amber-300">Opción A: Línea de Tiempo Visual</p>
+              <p class="text-slate-200 mt-1">Eje cronológico con hitos principales, imágenes representativas, conceptos clave destacados y flechas de evolución.</p>
+            </div>
+            <div class="bg-white/10 p-3 rounded-xl">
+              <p class="font-bold text-sky-300">Opción B: Infografía Comparativa</p>
+              <p class="text-slate-200 mt-1">Título atractivo, fechas clave, concepto central, iconos/datos, actores principales, mínimo 2 ejemplos concretos y legado actual.</p>
+            </div>
+            <div class="bg-white/10 p-3 rounded-xl">
+              <p class="font-bold text-emerald-300">Opción C: Mapa Conceptual</p>
+              <p class="text-slate-200 mt-1">Formas geométricas por nivel, conectores con palabras de enlace, colores por categorías y mínimo 3 niveles de profundidad.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 31: PRESENTACIÓN ORAL Y RÚBRICA DE EVALUACIÓN (20 PUNTOS) ==================== -->
+    <section class="slide bg-mesh-4" data-title="31. Presentación Oral y Rúbrica de Evaluación">
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-3 z-10">
+        <div class="anim-up">
+          <span class="text-xs font-bold uppercase tracking-widest text-amber-300">Parte III y Criterios de Evaluación</span>
+          <h2 class="font-serif text-xl md:text-2xl font-bold text-white mt-0.5">Estructura de Presentación Oral (5 min) y Rúbrica (20 puntos)</h2>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs anim-up delay-1">
+          <div class="glass-card p-2.5 rounded-xl border-l-4 border-l-sky-400">
+            <p class="font-bold text-sky-300">1. Introducción (30 seg)</p>
+            <p class="text-slate-200 mt-0.5">Integrante 1: Saludo, período asignado y contexto general.</p>
+          </div>
+          <div class="glass-card p-2.5 rounded-xl border-l-4 border-l-emerald-400">
+            <p class="font-bold text-emerald-300">2. Desarrollo (3 min)</p>
+            <p class="text-slate-200 mt-0.5">Integrantes 2 y 3: Concepto, actores, mecanismos y 2+ ejemplos.</p>
+          </div>
+          <div class="glass-card p-2.5 rounded-xl border-l-4 border-l-amber-400">
+            <p class="font-bold text-amber-300">3. Análisis Crítico (1 min)</p>
+            <p class="text-slate-200 mt-0.5">Integrante 4: Avances, limitaciones y legado actual.</p>
+          </div>
+          <div class="glass-card p-2.5 rounded-xl border-l-4 border-l-purple-400">
+            <p class="font-bold text-purple-300">4. Cierre (30 seg)</p>
+            <p class="text-slate-200 mt-0.5">Integrante 4: Transición al siguiente período y pregunta reflexiva.</p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-3 overflow-x-auto anim-up delay-2">
+          <table class="w-full text-left border-collapse text-[11px] md:text-xs">
+            <thead>
+              <tr class="border-b border-white/20 text-amber-300">
+                <th class="py-1.5 px-2">Criterio</th>
+                <th class="py-1.5 px-2">Excelente (4 pts)</th>
+                <th class="py-1.5 px-2">Bueno (3 pts)</th>
+                <th class="py-1.5 px-2">Regular (2 pts)</th>
+                <th class="py-1.5 px-2">Insuficiente (1 pt)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/10 text-slate-200">
+              <tr>
+                <td class="py-1.5 px-2 font-bold text-white">1. Comprensión del período</td>
+                <td class="py-1.5 px-2">Análisis profundo y contextualizado</td>
+                <td class="py-1.5 px-2">Comprensión adecuada</td>
+                <td class="py-1.5 px-2">Comprensión superficial</td>
+                <td class="py-1.5 px-2">Comprensión incorrecta</td>
+              </tr>
+              <tr>
+                <td class="py-1.5 px-2 font-bold text-white">2. Calidad del material visual</td>
+                <td class="py-1.5 px-2">Creativo, claro, completo</td>
+                <td class="py-1.5 px-2">Claro y organizado</td>
+                <td class="py-1.5 px-2">Poco claro</td>
+                <td class="py-1.5 px-2">Confuso o incompleto</td>
+              </tr>
+              <tr>
+                <td class="py-1.5 px-2 font-bold text-white">3. Ejemplos concretos</td>
+                <td class="py-1.5 px-2">3+ ejemplos bien desarrollados</td>
+                <td class="py-1.5 px-2">2 ejemplos adecuados</td>
+                <td class="py-1.5 px-2">1 ejemplo o poco desarrollados</td>
+                <td class="py-1.5 px-2">Sin ejemplos o irrelevantes</td>
+              </tr>
+              <tr>
+                <td class="py-1.5 px-2 font-bold text-white">4. Análisis crítico</td>
+                <td class="py-1.5 px-2">Reflexión profunda y fundamentada</td>
+                <td class="py-1.5 px-2">Análisis adecuado</td>
+                <td class="py-1.5 px-2">Análisis superficial</td>
+                <td class="py-1.5 px-2">Sin análisis crítico</td>
+              </tr>
+              <tr>
+                <td class="py-1.5 px-2 font-bold text-white">5. Presentación oral</td>
+                <td class="py-1.5 px-2">Excelente comunicación, todos participan</td>
+                <td class="py-1.5 px-2">Buena comunicación</td>
+                <td class="py-1.5 px-2">Comunicación regular</td>
+                <td class="py-1.5 px-2">Comunicación deficiente</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 32: AUTOEVALUACIÓN GRUPAL ==================== -->
+    <section class="slide bg-mesh-3" data-title="32. Autoevaluación Grupal y Reflexión Histórica">
+      <div class="max-w-5xl mx-auto w-full my-auto space-y-4 z-10">
+        <div class="anim-up">
+          <span class="text-xs font-bold uppercase tracking-widest text-emerald-300">Registro de Trabajo Grupal · Cierre de Actividad</span>
+          <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-0.5">Autoevaluación Grupal</h2>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 space-y-2.5 anim-up delay-1 text-xs md:text-sm">
+          <div class="p-3 rounded-xl bg-white/5 border border-white/10">1. ¿Qué fue lo más interesante que descubrimos sobre nuestro período?</div>
+          <div class="p-3 rounded-xl bg-white/5 border border-white/10">2. ¿Qué dificultades encontramos y cómo las resolvimos?</div>
+          <div class="p-3 rounded-xl bg-white/5 border border-white/10">3. ¿Cómo fue nuestro trabajo en equipo? (Escala 1 – 5)</div>
+          <div class="p-3 rounded-xl bg-white/5 border border-white/10">4. ¿Qué conexión encontramos con el Trabajo Social actual?</div>
+          <div class="p-3 rounded-xl bg-white/5 border border-white/10">5. Si pudiéramos repetir el trabajo, ¿qué haríamos diferente?</div>
+        </div>
+
+        <div class="bg-gradient-to-r from-amber-500/25 to-emerald-500/25 border border-amber-400/40 rounded-2xl p-4 text-center anim-up delay-2">
+          <p class="font-serif italic text-base md:text-lg text-white">"Quien no conoce su historia está condenado a repetirla"</p>
+          <p class="text-xs font-bold text-amber-300 mt-1">— George Santayana</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 33: REFERENCIAS BIBLIOGRÁFICAS RECOMENDADAS ==================== -->
+    <section class="slide bg-mesh-2" data-title="33. Referencias Bibliográficas Recomendadas">
+      <div class="max-w-5xl mx-auto w-full my-auto space-y-4 z-10">
+        <div class="anim-up">
+          <span class="text-xs font-bold uppercase tracking-widest text-sky-300">Fuentes Académicas del Documento</span>
+          <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mt-0.5">Referencias Bibliográficas Recomendadas</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 anim-up delay-1 text-xs md:text-sm">
+          <div class="tilt-card glass-card p-4 rounded-xl border-l-4 border-l-amber-400">
+            <p class="font-bold text-amber-300">Sen, A. (1999)</p>
+            <p class="text-white mt-0.5"><em>Desarrollo y libertad</em>. Planeta.</p>
+          </div>
+          <div class="tilt-card glass-card p-4 rounded-xl border-l-4 border-l-emerald-400">
+            <p class="font-bold text-emerald-300">Max-Neef, M. (1993)</p>
+            <p class="text-white mt-0.5"><em>Desarrollo a escala humana</em>. Icaria.</p>
+          </div>
+          <div class="tilt-card glass-card p-4 rounded-xl border-l-4 border-l-sky-400">
+            <p class="font-bold text-sky-300">Esping-Andersen, G. (1990)</p>
+            <p class="text-white mt-0.5"><em>Los tres mundos del Estado del Bienestar</em>. Alfons el Magnànim.</p>
+          </div>
+          <div class="tilt-card glass-card p-4 rounded-xl border-l-4 border-l-purple-400">
+            <p class="font-bold text-purple-300">Nussbaum, M. (2012)</p>
+            <p class="text-white mt-0.5"><em>Crear capacidades</em>. Paidós.</p>
+          </div>
+          <div class="tilt-card glass-card p-4 rounded-xl border-l-4 border-l-rose-400">
+            <p class="font-bold text-rose-300">Ander-Egg, E. (2016)</p>
+            <p class="text-white mt-0.5"><em>Diccionario de Trabajo Social</em>. Brujas.</p>
+          </div>
+          <div class="tilt-card glass-card p-4 rounded-xl border-l-4 border-l-teal-400">
+            <p class="font-bold text-teal-300">IFSW (2014)</p>
+            <p class="text-white mt-0.5"><em>Definición Global del Trabajo Social</em>.</p>
+          </div>
+          <div class="tilt-card glass-card p-4 rounded-xl border-l-4 border-l-amber-300 md:col-span-2">
+            <p class="font-bold text-amber-300">PNUD (Anual)</p>
+            <p class="text-white mt-0.5"><em>Informe sobre Desarrollo Humano</em>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 34: DEBATE GUIADO, PREGUNTAS Y CIERRE INSTITUCIONAL ==================== -->
+    <section class="slide bg-mesh-1" data-title="34. Debate Guiado y Espacio para Preguntas">
+      <div class="una-corner-tl"></div>
+      <div class="una-corner-tr"></div>
+
+      <div class="max-w-6xl mx-auto w-full my-auto space-y-4 z-10">
+        <div class="text-center max-w-3xl mx-auto anim-up">
+          <span class="px-3.5 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold uppercase tracking-widest">Fase 5 · Debate Guiado Plenario</span>
+          <h2 class="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-white mt-2">Espacio para Preguntas y Reflexión Académica</h2>
+          <p class="text-xs md:text-sm text-slate-300 mt-1">Preguntas para discusión plenaria · Facultad y Escuela Profesional de Trabajo Social — UNA Puno</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 anim-up delay-1">
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-sky-400 space-y-2.5">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-400/20 text-sky-300 text-xs font-bold">Sobre evolución conceptual</span>
+            <ul class="text-xs md:text-sm text-slate-200 space-y-2">
+              <li>• ¿El concepto de bienestar ha progresado linealmente o ha tenido retrocesos?</li>
+              <li>• ¿Qué factores impulsan los cambios en la concepción del bienestar?</li>
+            </ul>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-emerald-400 space-y-2.5">
+            <span class="px-2.5 py-0.5 rounded-md bg-emerald-400/20 text-emerald-300 text-xs font-bold">Sobre el presente</span>
+            <ul class="text-xs md:text-sm text-slate-200 space-y-2">
+              <li>• ¿En qué período histórico nos encontramos actualmente?</li>
+              <li>• ¿Qué elementos de períodos pasados coexisten hoy?</li>
+            </ul>
+          </div>
+
+          <div class="tilt-card glass-card rounded-2xl p-5 border-t-4 border-t-amber-400 space-y-2.5">
+            <span class="px-2.5 py-0.5 rounded-md bg-amber-400/20 text-amber-300 text-xs font-bold">Sobre el futuro</span>
+            <ul class="text-xs md:text-sm text-slate-200 space-y-2">
+              <li>• ¿Hacia dónde evoluciona el concepto de bienestar?</li>
+              <li>• ¿Qué desafíos emergentes hoy enfrentamos?</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 anim-up delay-2">
+          <div class="flex items-center gap-3">
+            <div class="glass-light-badge p-1.5 rounded-xl flex items-center gap-2">
+              <img src="Logo_UNAP.png" alt="Logo UNA Puno" class="h-9 w-auto object-contain" onerror="this.style.display='none'" />
+              <img src="trabajo social.jpg" alt="Logo Trabajo Social" class="h-9 w-9 rounded-full object-cover" onerror="this.style.display='none'" />
+            </div>
+            <div class="text-xs">
+              <p class="font-bold text-white">Universidad Nacional del Altiplano — Puno · Facultad de Trabajo Social</p>
+              <p class="text-amber-300 font-semibold">Presentado por: Viky Melkey Marin Llanos · Docente: Dra. María E. Zúñiga Vásquez</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="goToSlide(0)" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition cursor-pointer">Portada</button>
+            <button onclick="goToSlide(1)" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-bold transition cursor-pointer">Índice (Diap. 02)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- CONTROLES FLOTANTES MÍNIMOS EN ESQUINA INFERIOR IZQUIERDA (SIN BARRA NI MAPA PERSISTENTE) -->
+  <div class="fixed bottom-3 left-4 z-30 flex items-center gap-1 bg-slate-950/75 hover:bg-slate-950/95 backdrop-blur border border-white/20 rounded-full px-2.5 py-1 shadow-lg opacity-80 hover:opacity-100 transition-opacity">
+    <button id="btn-prev" onclick="prevSlide()" title="Anterior (←)" class="p-1 rounded-full hover:bg-white/15 text-white disabled:opacity-30 transition cursor-pointer">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+    </button>
+    <span id="slide-counter" class="px-1.5 text-[11px] font-bold text-amber-300 tabular-nums">01 / 34</span>
+    <button id="btn-next" onclick="nextSlide()" title="Siguiente (→)" class="p-1 rounded-full hover:bg-white/15 text-white disabled:opacity-30 transition cursor-pointer">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const totalSlides = slides.length;
+    let currentSlide = 0;
+
+    // Inyectar encabezado y pie institucional discreto en diapositivas 02 a 33
+    slides.forEach((slide, idx) => {
+      if (idx === 0 || idx === totalSlides - 1) return;
+      const numStr = String(idx + 1).padStart(2, '0');
+      const totStr = String(totalSlides).padStart(2, '0');
+      const titleLabel = slide.dataset.title || `Diapositiva ${numStr}`;
+
+      const header = document.createElement('div');
+      header.className = 'flex items-center justify-between gap-3 z-20 shrink-0';
+      header.innerHTML = `
+        <div class="glass-light-badge px-2.5 py-1 rounded-xl flex items-center gap-2 shadow-xs">
+          <img src="Logo_UNAP.png" alt="Logo UNA Puno" class="h-6 w-auto object-contain" onerror="this.style.display='none'" />
+          <span class="text-[10px] font-extrabold text-slate-900 uppercase hidden sm:inline">UNA — Puno</span>
+        </div>
+        <span class="text-[10px] md:text-[11px] font-semibold text-amber-300 bg-white/10 px-3 py-0.5 rounded-full border border-white/15 truncate">
+          Presentado por: Viky Melkey Marin Llanos
+        </span>
+        <div class="glass-light-badge px-2.5 py-1 rounded-xl flex items-center gap-2 shadow-xs">
+          <span class="text-[10px] font-extrabold text-indigo-950 uppercase hidden sm:inline">Trabajo Social</span>
+          <img src="trabajo social.jpg" alt="Logo Trabajo Social" class="h-6 w-6 rounded-full object-cover" onerror="this.style.display='none'" />
+        </div>
+      `;
+      slide.insertBefore(header, slide.firstChild);
+
+      const footer = document.createElement('div');
+      footer.className = 'flex items-center justify-between text-[10px] md:text-[11px] text-slate-300/90 z-10 shrink-0 pt-1';
+      footer.innerHTML = `
+        <span class="truncate">Universidad Nacional del Altiplano — Puno · Facultad de Trabajo Social</span>
+        <span class="font-semibold text-slate-200 shrink-0">${titleLabel} (${numStr}/${totStr})</span>
+      `;
+      slide.appendChild(footer);
+    });
+
+    const counterEl = document.getElementById('slide-counter');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const slide2NavGrid = document.getElementById('slide2-nav-grid');
+
+    function updateUI() {
+      slides.forEach((slide, idx) => {
+        slide.classList.remove('active', 'prev-out');
+        if (idx === currentSlide) {
+          slide.classList.add('active');
+          slide.scrollTop = 0;
+        } else if (idx < currentSlide) {
+          slide.classList.add('prev-out');
+        }
+      });
+
+      const num = String(currentSlide + 1).padStart(2, '0');
+      const tot = String(totalSlides).padStart(2, '0');
+      counterEl.textContent = `${num} / ${tot}`;
+      btnPrev.disabled = currentSlide === 0;
+      btnNext.disabled = currentSlide === totalSlides - 1;
+    }
+
+    function goToSlide(index) {
+      if (index >= 0 && index < totalSlides) {
+        currentSlide = index;
+        updateUI();
+      }
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides - 1) {
+        currentSlide++;
+        updateUI();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        currentSlide--;
+        updateUI();
+      }
+    }
+
+    // Mapa clicable EXCLUSIVO de la Diapositiva 02
+    if (slide2NavGrid) {
+      slides.forEach((slide, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'text-left px-2.5 py-1.5 rounded-lg border border-white/15 bg-white/10 hover:bg-amber-400 hover:text-slate-950 hover:border-amber-400 text-slate-100 transition cursor-pointer font-medium truncate';
+        btn.textContent = slide.dataset.title || `Diapositiva ${idx + 1}`;
+        btn.title = slide.dataset.title || `Diapositiva ${idx + 1}`;
+        btn.onclick = () => goToSlide(idx);
+        slide2NavGrid.appendChild(btn);
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        if (document.activeElement.tagName !== 'BUTTON') {
+          e.preventDefault();
+          nextSlide();
+        }
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key.toLowerCase() === 'f') {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+    });
+
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      if (e.changedTouches.length === 1) {
+        const diffX = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(diffX) > 65) {
+          if (diffX < 0) nextSlide();
+          else prevSlide();
+        }
+      }
+    }, { passive: true });
+
+    document.querySelectorAll('.tilt-card').forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `perspective(900px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg) translateY(-2px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(900px) rotateY(0deg) rotateX(0deg) translateY(0px)';
+      });
+    });
+
+    function initThreeScene(containerId, mode) {
+      const container = document.getElementById(containerId);
+      if (!container || typeof THREE === 'undefined') return;
+
+      const scene = new THREE.Scene();
+      const width = container.clientWidth || 360;
+      const height = container.clientHeight || 300;
+      const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+      camera.position.z = 5.4;
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
+      dirLight.position.set(5, 6, 7);
+      scene.add(dirLight);
+
+      const rootGroup = new THREE.Group();
+      scene.add(rootGroup);
+
+      if (mode === 'cover') {
+        const coreGeo = new THREE.IcosahedronGeometry(1.12, 1);
+        const coreMat = new THREE.MeshStandardMaterial({ color: 0x38BDF8, roughness: 0.3, metalness: 0.2 });
+        rootGroup.add(new THREE.Mesh(coreGeo, coreMat));
+
+        const wireGeo = new THREE.IcosahedronGeometry(1.38, 1);
+        const wireMat = new THREE.MeshBasicMaterial({ color: 0xFBBF24, wireframe: true, transparent: true, opacity: 0.65 });
+        rootGroup.add(new THREE.Mesh(wireGeo, wireMat));
+
+        const ringColors = [0xFBBF24, 0x34D399, 0x38BDF8];
+        ringColors.forEach((col, i) => {
+          const torusGeo = new THREE.TorusGeometry(1.9 + i * 0.25, 0.035, 16, 80);
+          const torusMat = new THREE.MeshStandardMaterial({ color: col });
+          const torus = new THREE.Mesh(torusGeo, torusMat);
+          torus.rotation.x = Math.PI / 3 + i * 0.5;
+          torus.rotation.y = i * 0.7;
+          rootGroup.add(torus);
+
+          const satGeo = new THREE.SphereGeometry(0.16, 20, 20);
+          const sat = new THREE.Mesh(satGeo, torusMat);
+          sat.position.set(1.9 + i * 0.25, 0, 0);
+          torus.add(sat);
+        });
+      } else {
+        const colors = [0x38BDF8, 0x34D399, 0xFBBF24, 0xA78BFA, 0xFB7185];
+        const centerGeo = new THREE.SphereGeometry(0.62, 24, 24);
+        const centerMat = new THREE.MeshStandardMaterial({ color: colors[0], roughness: 0.35 });
+        rootGroup.add(new THREE.Mesh(centerGeo, centerMat));
+
+        for (let i = 1; i <= 4; i++) {
+          const r = 0.85 + i * 0.42;
+          const ringGeo = new THREE.TorusGeometry(r, 0.032, 16, 80);
+          const ringMat = new THREE.MeshStandardMaterial({ color: colors[i] });
+          const ring = new THREE.Mesh(ringGeo, ringMat);
+          ring.rotation.x = 0.55 * i;
+          ring.rotation.y = 0.35 * i;
+          rootGroup.add(ring);
+
+          const nodeGeo = new THREE.SphereGeometry(0.12, 16, 16);
+          const node = new THREE.Mesh(nodeGeo, ringMat);
+          node.position.set(r, 0, 0);
+          ring.add(node);
+        }
+      }
+
+      let isDragging = false, prevX = 0, prevY = 0;
+      const onDown = (x, y) => { isDragging = true; prevX = x; prevY = y; };
+      const onMove = (x, y) => {
+        if (!isDragging) return;
+        rootGroup.rotation.y += (x - prevX) * 0.01;
+        rootGroup.rotation.x += (y - prevY) * 0.01;
+        prevX = x; prevY = y;
+      };
+      const onUp = () => { isDragging = false; };
+
+      container.addEventListener('mousedown', (e) => onDown(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onUp);
+      container.addEventListener('touchstart', (e) => { if (e.touches.length) onDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      container.addEventListener('touchmove', (e) => { if (e.touches.length) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      container.addEventListener('touchend', onUp);
+
+      function animate() {
+        requestAnimationFrame(animate);
+        if (!isDragging) {
+          rootGroup.rotation.y += 0.0045;
+          rootGroup.rotation.x += 0.0015;
+        }
+        renderer.render(scene, camera);
+      }
+      animate();
+
+      window.addEventListener('resize', () => {
+        const w = container.clientWidth, h = container.clientHeight;
+        if (w > 0 && h > 0) {
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        }
+      });
+    }
+
+    window.onload = function () {
+      updateUI();
+      initThreeScene('three-cover', 'cover');
+      initThreeScene('three-ecosystem', 'ecosystem');
+    };
+  </script>
+</body>
+</html>
